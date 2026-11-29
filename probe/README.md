@@ -1,6 +1,6 @@
 # Probe — empirical research method
 
-`probe/` is maintained inside **dw-research**, mounted at `dw-os/research/`.
+`probe/` is maintained inside **rdash**, mounted at `dw-os/research/rdash/probe/`.
 It provides a skill, an accepted scientific procedure, project templates, and
 small supporting scripts. The coordinating agent turns an authorized research
 question into a traceable experiment and an evidence-backed conclusion.
@@ -9,7 +9,7 @@ question into a traceable experiment and an evidence-backed conclusion.
 
 [Protocol 2.0](protocol/PROBE_PROTOCOL.md) is the accepted generic method for
 **new bootstraps**. [SKILL.md](SKILL.md) routes an invocation. Project memory
-lives in [projects/](../projects/): objectives, evaluation/gate settings,
+lives in the owning workbench's `projects/`: objectives, evaluation/gate settings,
 preregistered runs, results, scientific constraints, and lessons. The planner
 owns allocation and authorized assignments.
 
@@ -45,8 +45,7 @@ method changes; a proposal is not an operative rule.
 
 ## Install and invoke
 
-Install this **`probe/` subdirectory** as a skill. From the root of a dw-research
-checkout, or `dw-os/research/`:
+Use [rdash](../SKILL.md) for interactive work. It loads Probe internally. For a standalone Probe installation, from the root of the research aggregation or a workbench with rdash installed:
 
 ```bash
 mkdir -p ~/.claude/skills
@@ -78,10 +77,10 @@ behavior. `auto` reduces routine check-ins; it does not expand permissions.
 
 ### Read-only task inspection
 
-From a `dw-research` checkout:
+From the owning workbench checkout:
 
 ```bash
-python3 -B probe/scripts/check_readiness.py projects/nisb-base-26 \
+python3 -B rdash/probe/scripts/check_readiness.py projects/nisb-base-26 \
   --task research_plan/2026-09-15_evaluator-regression.md
 ```
 
@@ -94,8 +93,8 @@ The checker recognizes exactly one `probe-contract` JSON fence with
 `references`. Reference keys are `objective`, `acceptance`, `evidence`, and
 `authority`; a `science` task also requires `method`. Engineering and exploratory
 tasks may link a method when applicable without inventing a scientific hypothesis.
-See the [project template](../projects/TEMPLATE/spec.md#task-contract) and
-[real NISB engineering task](../projects/nisb-base-26/research_plan/2026-09-15_evaluator-regression.md).
+The workbench owns its project template and real cards. Probe also ships
+[readiness examples](tests/fixtures/) for local inspection.
 
 References locate existing canonical sections or files; they do not copy their
 contents. Paths resolve from the project root; a bare `#heading` refers to the
@@ -131,6 +130,8 @@ project's adopted method. Their scope and actual validation are recorded in the
 [implementation review](reviews/2026-09-15-executable-checks.md).
 
 ### Existing scaffolding and launcher
+
+For a benchmark choice with competing explanations use the [scientific panel](model-routing.md). It returns independently cached evidence requests and proposals. Keep the coding launcher below for implementation steps.
 
 `scripts/probe-init.sh <project-directory>` copies missing state/loop templates
 and creates its standard directories/index. The coordinator fills and checks
