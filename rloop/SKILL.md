@@ -25,3 +25,9 @@ Read the owning workbench's instructions and rdash skill, card and focus noteboo
 | Checked result | Follow the frozen conditional next step. Record the evidence, realized benchmark change and remaining budget. Finish, switch hypothesis within delegated scope, or surface the one decision that needs a human. Label training screens and development wins with their actual split. Stop on the project acceptance condition, an exhausted allowance, or a plateau that the available test cannot distinguish. |
 
 Use the workbench's installed [iteration contract and checks](focus/planner-loop/README.md). Reuse its existing state and artifacts. When authorization, code and results are available, advance again using the new recorded state. Waiting returns control to the service. Count a run as handed off only when the owning driver acknowledges the card revision and supports its pending action. A skill file alone does not schedule a service.
+
+## Feedback and quota
+
+During 07:00–20:00 Eastern, put one consequential choice with a recommendation in the lane’s interactive check-in. Leave a permitted reversible default on a working card so the next night can proceed. A genuine PI-only decision uses the board’s existing needs-you state. At night, select the next authorized test from the frozen alternatives, record the reason and continue to the next observable receipt. An unchanged score or input is a reason to move to a distinguishing test. A held-out read, budget extension or human-owned selection keeps its original authority.
+
+The host first checks process slots, its native lock, quota, and the current receipt. Process pressure or an unknown reading defers new model work. g02 coordinates eligible public questions across the lane accounts and records actual provider usage. For an ID already attached to the handoff, read its decision before paying for another panel.

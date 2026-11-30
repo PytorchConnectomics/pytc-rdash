@@ -10,7 +10,7 @@ A board fix made by either team lands here through a PR. Each workbench adopts t
 
 ## Using it from a team repo
 
-[`/rdash`](SKILL.md) handles the interactive request. A lane driver reads
+[`/rdash`](SKILL.md) handles a routine board or job request. [`/rdash-full`](skills/rdash-full/SKILL.md) owns a benchmarked objective from planning through handoff. A lane driver reads
 [`/rloop`](rloop/SKILL.md) when an eligible card needs work. Both use the same
 [Probe method](probe/SKILL.md) and [model routing](probe/model-routing.md).
 Workbench policy supplies the accounts, writable paths, job routes and bounds.

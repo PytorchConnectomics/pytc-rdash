@@ -25,7 +25,7 @@ Read the project's method adoption record before changing its state. New bootstr
 
 Optional modifiers remain `implement=none|full-claude|full-codex|ccc-duet` and `auto`. Backend selection and actual shell signatures are in [protocol §7](protocol/PROBE_PROTOCOL.md#7-actions-and-helpers). `auto` reduces routine check-ins within existing authority; it grants no additional scope, budget, or permissions.
 
-For a hard `next` decision or an ambiguous interpretation, collect independent Astra and Fable returns using the [model policy and panel command](model-routing.md). Add a third, eligible Antigravity model when a rival prediction could change the action. The focus owner selects the test and the project evaluator determines its result. Reuse an existing panel on identical inputs.
+For a hard `next` decision or an ambiguous interpretation, collect three independent returns from GPT-6.2 Astra, Claude Fable and Gemini 4 Neon using the [model policy and panel command](model-routing.md). Give all three the same frozen evidence and collect a different falsifiable prediction from each. A partial panel keeps its receipts and identifies the missing provider. The focus owner selects the test and the project evaluator determines its result. Reuse an existing panel on identical inputs.
 
 ## Essential decision boundaries
 

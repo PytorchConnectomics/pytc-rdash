@@ -17,6 +17,10 @@ import json, os, sys
 from pathlib import Path
 name = Path(sys.argv[0]).name
 text = sys.argv[-1] if name == "agy" else sys.stdin.read()
+if text == "/usage":
+    print("Gemini Models\\tWeekly Limit Remaining\\t100%\\t2099-01-01T00:00:00Z")
+    print("Gemini Models\\tFive Hour Limit Remaining\\t100%\\t2099-01-01T00:00:00Z")
+    sys.exit(0)
 assert "E1" in text
 with open(os.environ["CALLS"], "a") as log:
     print(name, file=log)
@@ -28,7 +32,7 @@ elif name == "codex":
     Path(sys.argv[sys.argv.index("-o") + 1]).write_text("Codex evidence E1")
     print(json.dumps({"type":"turn.completed","usage":{"input_tokens":10}}))
 else:
-    print("Third perspective E1")
+    print(json.dumps({"status":"SUCCESS","response":"Third perspective E1","usage":{"total_tokens":37}}))
 '''
 
 
@@ -62,13 +66,12 @@ class PanelTests(unittest.TestCase):
                               text=True, timeout=10)
 
     def test_resumes_only_missing_provider_and_reuses_pair_for_third(self):
-        self.set_gate("claude", "codex")
+        self.set_gate("claude", "codex", "antigravity")
         self.assertEqual(self.invoke(fail="claude").returncode, 3)
         self.assertEqual(self.invoke().returncode, 3)
         self.assertEqual(self.invoke("--retry-failed", "claude").returncode, 0)
-        self.assertEqual(self.invoke("--antigravity-model", "fixture").returncode, 3)
-        self.set_gate("antigravity")
-        self.assertEqual(self.invoke("--antigravity-model", "fixture").returncode, 0)
+        self.set_gate(go=False)
+        self.assertEqual(self.invoke().returncode, 0)
         self.assertCountEqual(self.calls.read_text().splitlines(), ["claude", "codex", "claude", "agy"])
         rows = [json.loads(p.read_text()) for p in self.out.glob("*.json")]
         self.assertEqual(len({r["packet"] for r in rows}), 1)
@@ -80,10 +83,10 @@ class PanelTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=2) as pool:
             results = list(pool.map(lambda _: self.invoke(), (0, 1)))
         self.assertTrue(all(p.returncode == 0 for p in results))
-        self.assertCountEqual(self.calls.read_text().splitlines(), ["claude", "codex"])
+        self.assertCountEqual(self.calls.read_text().splitlines(), ["claude", "codex", "agy"])
         self.packet.write_text("E1: amended baseline")
         self.assertEqual(self.invoke().returncode, 0)
-        self.assertEqual(len(list(self.out.glob("*.json"))), 4)
+        self.assertEqual(len(list(self.out.glob("*.json"))), 6)
 
     def test_gate_and_packet_limits_prevent_calls(self):
         self.set_gate("codex", "claude", go=False)

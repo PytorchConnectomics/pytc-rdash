@@ -8,6 +8,7 @@ import fcntl
 import hashlib
 import json
 import os
+import signal
 from pathlib import Path
 import subprocess
 import sys
@@ -34,25 +35,38 @@ def run_provider(provider, model, prompt, work):
                "--disable", "apps", "--disable", "plugins", "-c", 'web_search="disabled"',
                "-m", model, "-c", 'model_reasoning_effort="high"', "--json", "-o", str(output), "-"]
     else:
-        cmd = ["agy", "--sandbox", "--mode", "plan", "--disable-slash-commands",
+        deny = [f"{action}(*)" for action in ("read_file", "write_file", "command", "mcp", "read_url", "execute_url")]
+        cmd = ["agy", "--settings", json.dumps({"permissions": {"deny": deny}}), "--sandbox", "--mode", "plan", "--disable-slash-commands",
                "--effort", "high", "--model", model, "--output-format", "json", "--print", prompt]
 
-    call = subprocess.run(cmd, cwd=work, input="" if provider == "antigravity" else prompt,
-                          text=True, capture_output=True, timeout=300, check=True)
+    with subprocess.Popen(cmd, cwd=work, start_new_session=True, text=True, stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child:
+        try:
+            stdout, _ = child.communicate("" if provider == "antigravity" else prompt, timeout=300)
+        except subprocess.TimeoutExpired:
+            # A CLI can fork helpers. Reap this invocation's group before the next activation.
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+            raise
+        if child.returncode:
+            raise subprocess.CalledProcessError(child.returncode, cmd)
     usage = None
     if provider == "claude":
-        result = json.loads(call.stdout)
+        result = json.loads(stdout)
         if result.get("is_error"):
             raise ValueError("provider returned an error")
         answer, usage = result["result"], result.get("usage")
     elif provider == "codex":
         answer = output.read_text()
-        for line in call.stdout.splitlines():
+        for line in stdout.splitlines():
             event = json.loads(line)
             if event.get("type") == "turn.completed":
                 usage = event.get("usage")
     else:
-        result = json.loads(call.stdout)
+        result = json.loads(stdout)
         if result.get("status") != "SUCCESS":
             raise ValueError("Gemini returned no successful response")
         answer, usage = result["response"], result.get("usage")
