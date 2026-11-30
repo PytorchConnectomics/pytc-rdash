@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 import agy_quota
+import panel_accounts
 
 
 LENSES = {
@@ -24,7 +25,7 @@ LENSES = {
 }
 
 
-def run_provider(provider, model, prompt, work):
+def run_provider(provider, model, prompt, work, env=None):
     if provider == "claude":
         cmd = ["claude", "--print", "--restricted", "--strict-mcp-config", "--tools", "",
                "--no-session-persistence", "--model", model, "--effort", "high", "--output-format", "json"]
@@ -36,10 +37,11 @@ def run_provider(provider, model, prompt, work):
                "-m", model, "-c", 'model_reasoning_effort="high"', "--json", "-o", str(output), "-"]
     else:
         deny = [f"{action}(*)" for action in ("read_file", "write_file", "command", "mcp", "read_url", "execute_url")]
-        cmd = ["agy", "--settings", json.dumps({"permissions": {"deny": deny}}), "--sandbox", "--mode", "plan", "--disable-slash-commands",
+        env = agy_quota.cli_environment(env)
+        cmd = [agy_quota.binary(env), "--settings", json.dumps({"permissions": {"deny": deny}}), "--sandbox", "--disable-slash-commands",
                "--effort", "high", "--model", model, "--output-format", "json", "--print", prompt]
 
-    with subprocess.Popen(cmd, cwd=work, start_new_session=True, text=True, stdin=subprocess.PIPE,
+    with subprocess.Popen(cmd, cwd=work, env=env, start_new_session=True, text=True, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as child:
         try:
             stdout, _ = child.communicate("" if provider == "antigravity" else prompt, timeout=300)
@@ -115,9 +117,13 @@ def collect(provider, model, packet, packet_hash, folder, gate, retry):
             return "previous attempt incomplete; reconcile before retry", None
         if not eligible(gate, provider):
             return "held", None
+        email = panel_accounts.expected()
+        env = panel_accounts.login_environment() if email else None
+        if email and provider in ("claude", "codex") and not panel_accounts.matches(provider, email, env):
+            return "held: wrong or unverifiable subscription identity", None
         save_json(attempt, {"started": datetime.now(timezone.utc).isoformat(), "request": key})
         with tempfile.TemporaryDirectory() as directory:
-            answer, usage = run_provider(provider, model, prompt, Path(directory))
+            answer, usage = run_provider(provider, model, prompt, Path(directory), env)
         data = dict(provider=provider, model=model, effort="high", request=key, packet=packet_hash,
                     answer=answer, usage=usage, completed_at=datetime.now(timezone.utc).isoformat())
         save_json(target, data)

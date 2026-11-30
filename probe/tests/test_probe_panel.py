@@ -16,6 +16,21 @@ STUB = '''#!/usr/bin/env python3
 import json, os, sys
 from pathlib import Path
 name = Path(sys.argv[0]).name
+if name == "codex" and "app-server" in sys.argv:
+    for line in sys.stdin:
+        request = json.loads(line)
+        account = {"email": os.environ.get("STUB_LOGIN"), "type": "chatgpt"}
+        result = {"account": account} if request["method"] == "account/read" else {}
+        print(json.dumps({"id": request["id"], "result": result}), flush=True)
+    sys.exit(0)
+if name == "claude" and "auth" in sys.argv:
+    print(json.dumps({"email": os.environ.get("STUB_LOGIN"), "loggedIn": True, "authMethod": "claude.ai"}))
+    sys.exit(0)
+if os.getenv("STUB_LOGIN"):
+    if name == "agy" and sys.platform == "linux":
+        assert "SSH_CONNECTION" not in os.environ
+    if name in ("codex", "claude"):
+        assert "CLAUDE_CODE_OAUTH_TOKEN" not in os.environ and "OPENAI_API_KEY" not in os.environ
 text = sys.argv[-1] if name == "agy" else sys.stdin.read()
 if text == "/usage":
     print("Gemini Models\\tWeekly Limit Remaining\\t100%\\t2099-01-01T00:00:00Z")
@@ -58,12 +73,25 @@ class PanelTests(unittest.TestCase):
         self.gate.write_text(json.dumps({"go": go, "at": stamp.isoformat(),
                              "agents": {p: {"usable": True} for p in providers}}))
 
-    def invoke(self, *options, fail=""):
+    def invoke(self, *options, fail="", **overrides):
         env = dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ["PATH"],
-                   CALLS=str(self.calls), FAIL=fail)
+                   HOME=str(self.root), CALLS=str(self.calls), FAIL=fail)
+        env.update(overrides)
         return subprocess.run([sys.executable, str(SCRIPT), str(self.packet), str(self.out),
                                "--gate", str(self.gate), *options], env=env, capture_output=True,
                               text=True, timeout=10)
+
+    def test_managed_host_uses_the_local_logins_and_rechecks_held_providers(self):
+        profile = self.root / ".local/share/dw-rloop/panel-account.json"
+        profile.parent.mkdir(parents=True)
+        profile.write_text(json.dumps({"email": "owner@example.org"}))
+        self.set_gate("claude", "codex")
+        remote = {"SSH_CONNECTION": "test", "CLAUDE_CODE_OAUTH_TOKEN": "unused", "OPENAI_API_KEY": "unused"}
+        self.assertEqual(self.invoke(STUB_LOGIN="other@example.org", **remote).returncode, 3)
+        self.assertEqual(self.calls.read_text().splitlines(), ["agy"])
+        self.assertFalse(list(self.out.glob("*.attempt")))
+        self.assertEqual(self.invoke(STUB_LOGIN="owner@example.org", **remote).returncode, 0)
+        self.assertCountEqual(self.calls.read_text().splitlines(), ["agy", "codex", "claude"])
 
     def test_resumes_only_missing_provider_and_reuses_pair_for_third(self):
         self.set_gate("claude", "codex", "antigravity")
