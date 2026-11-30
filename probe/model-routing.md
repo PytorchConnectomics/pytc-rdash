@@ -11,6 +11,8 @@
 
 **Run the panel.** From the rdash tooling checkout use the helper below. The packet contains the project decision, source revision, baseline on the proposed split, IDs for a few failures, constraints, and prior ruled-out explanations. If a KB method changes the test, add one source and its predicted effect. Use excerpts approved for every selected provider. Keep the whole packet under 16 KiB. Provider calls request at most 180 words each. This bounds input and asks for concise output. The lane's account limits govern spend.
 
+**Gate in an interactive session.** A lane driver supplies the quota gate. An interactive session on the PI's own accounts writes it: `python3 probe/scripts/agy_quota.py` decides Neon; write `{"at": <now, ISO with timezone>, "go": true, "agents": {"codex": {"usable": true}, "claude": {"usable": true}}, "note": "interactive <host> <date>"}` for Astra and Fable unless the user has said those accounts are held. The gate expires after 10 minutes, so write it right before the run.
+
 ```sh
 python3 probe/scripts/probe_panel.py "$packet" "$iteration/panel" --gate "$gate"
 ```
