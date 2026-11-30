@@ -13,6 +13,8 @@ import subprocess
 import sys
 import tempfile
 
+import agy_quota
+
 
 LENSES = {
     "codex": "Audit the baseline, metric and failure cases. Give the cheapest test of the strongest rival explanation.",
@@ -33,7 +35,7 @@ def run_provider(provider, model, prompt, work):
                "-m", model, "-c", 'model_reasoning_effort="high"', "--json", "-o", str(output), "-"]
     else:
         cmd = ["agy", "--sandbox", "--mode", "plan", "--disable-slash-commands",
-               "--effort", "high", "--model", model, "--output-format", "text", "--print", prompt]
+               "--effort", "high", "--model", model, "--output-format", "json", "--print", prompt]
 
     call = subprocess.run(cmd, cwd=work, input="" if provider == "antigravity" else prompt,
                           text=True, capture_output=True, timeout=300, check=True)
@@ -50,7 +52,10 @@ def run_provider(provider, model, prompt, work):
             if event.get("type") == "turn.completed":
                 usage = event.get("usage")
     else:
-        answer = call.stdout
+        result = json.loads(call.stdout)
+        if result.get("status") != "SUCCESS":
+            raise ValueError("Gemini returned no successful response")
+        answer, usage = result["response"], result.get("usage")
     if not isinstance(answer, str) or not answer.strip():
         raise ValueError("provider returned no answer")
     return answer.strip(), usage
@@ -62,8 +67,11 @@ def eligible(gate_path, provider):
     if stamp.utcoffset() is None:
         raise ValueError("quota gate timestamp must include timezone")
     age = (datetime.now(timezone.utc) - stamp).total_seconds()
-    return (0 <= age <= 600 and gate["go"] is True
-            and gate["agents"].get(provider, {}).get("usable") is True)
+    if not 0 <= age <= 600 or gate["go"] is not True:
+        return False
+    if provider == "antigravity" and provider not in gate["agents"]:
+        return agy_quota.gate()["go"]
+    return gate["agents"].get(provider, {}).get("usable") is True
 
 
 def save_json(target, value):
@@ -97,7 +105,7 @@ def collect(provider, model, packet, packet_hash, folder, gate, retry):
         with tempfile.TemporaryDirectory() as directory:
             answer, usage = run_provider(provider, model, prompt, Path(directory))
         data = dict(provider=provider, model=model, effort="high", request=key, packet=packet_hash,
-                    answer=answer, usage=usage)
+                    answer=answer, usage=usage, completed_at=datetime.now(timezone.utc).isoformat())
         save_json(target, data)
         attempt.unlink()
     return "collected", target.name
@@ -110,7 +118,7 @@ def main():
     parser.add_argument("--gate", type=Path, required=True, help="fresh lane quota decision JSON")
     parser.add_argument("--claude-model", default="fable")
     parser.add_argument("--codex-model", default="gpt-6.2-astra")
-    parser.add_argument("--antigravity-model", help="opt into a third pass using an account-confirmed model ID")
+    parser.add_argument("--antigravity-model", default=agy_quota.MODEL, help="Gemini model slug for the third independent return")
     parser.add_argument("--retry-failed", choices=LENSES, help="retry one reconciled, incomplete provider request")
     args = parser.parse_args()
     raw = args.packet.read_bytes()

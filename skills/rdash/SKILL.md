@@ -1,6 +1,6 @@
 ---
 name: rdash
-description: Work interactively with a research board or hand one benchmarked objective to its lane's card driver.
+description: Operate a research board, update a straightforward task, submit a specified authorized job, or inspect its receipt.
 ---
 
 # rdash
