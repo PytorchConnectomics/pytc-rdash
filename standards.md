@@ -6,7 +6,7 @@ Read this before writing or modifying code. For agent workflow, see [CLAUDE.md](
 
 | Information | Canonical home |
 |-------------|----------------|
-| Scientific question, biological/imaging rationale, hypotheses, decisions, limitations, and lessons | The relevant project files in this repository |
+| Scientific question, biological/imaging rationale, hypotheses, decisions, limitations, and lessons | The relevant project files in the owning team's workbench |
 | Scientific task state and next experiment | The project's spec and existing scientific-state record |
 | Accepted reusable research-loop procedure | `probe/protocol/PROBE_PROTOCOL.md` at the project's adopted revision; project settings/adaptations remain local |
 | Method proposals and reviews | `probe/reviews/`, read on demand; proposals do not become rules until accepted into the protocol |
