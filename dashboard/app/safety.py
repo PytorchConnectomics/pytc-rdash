@@ -138,20 +138,26 @@ def card_locks(project_dir):
     return [(str(p.relative_to(root))[:-len(".lock")], p) for p in sorted(root.rglob("*.lock"))]
 
 
+def _blocks_cards(lock):
+    """A project lock blocks card writes only when it says so (`"scope": "all"`, the supervisor)."""
+    return lock is not None and lock.get("scope") == "all"
+
+
 def agent_lock_state(project_dir, session_id=None, card=None):
     """Refuse a write while another session holds a fresh lock that covers it.
 
-    Two scopes. The project lock `<project>/.agent-lock` covers the whole project
-    (spec, state, new cards) and every card in it. A card lock
-    `<project>/.locks/cards/<ref>.lock` covers one card, so sessions on different cards
-    of one project do not block each other. `card` names the card a write touches;
-    None means a project-wide write, which only the project lock refuses. A lock whose
-    `session_id` equals `session_id` (default: $RDASH_SESSION_ID) is the caller's own.
-    Unreadable locks fail closed; locks older than six hours do not refuse.
+    Two scopes. A card lock `<project>/.locks/cards/<ref>.lock` covers one card, including a
+    card being created. The project lock `<project>/.agent-lock` covers project-wide files
+    (spec, state, loop, lessons, README); it does not cover cards unless it carries
+    `"scope": "all"`, which the supervisor writes while it drives the project's cards. So
+    sessions on different cards never block each other, and a session editing the spec does
+    not block card work. `card` names the card a write touches; None means a project-wide
+    write. A lock whose `session_id` equals `session_id` (default: $RDASH_SESSION_ID) is the
+    caller's own. Unreadable locks fail closed; locks older than six hours do not refuse.
     """
     session_id = _session(session_id)
     lock = _foreign_fresh(Path(project_dir) / PROJECT_LOCK, session_id)
-    if lock is not None:
+    if lock is not None and (card is None or _blocks_cards(lock)):
         raise Error(423, "project_locked", "Project has a recent agent lock (%s); if it is your "
                     "session's, set RDASH_SESSION_ID to its session_id" % lock.get("session_id", "?"))
     if card is not None:
@@ -161,30 +167,36 @@ def agent_lock_state(project_dir, session_id=None, card=None):
                         "session's, set RDASH_SESSION_ID to its session_id" % (card, lock.get("session_id", "?")))
 
 
-def _lock_data(session_id, task):
-    return (json.dumps(dict(session_id=session_id, started=datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                            task=task)) + "\n").encode()
+def _lock_data(session_id, task, scope=None):
+    data = dict(session_id=session_id, started=datetime.now(timezone.utc).isoformat(timespec="seconds"), task=task)
+    if scope == "all":
+        data["scope"] = "all"
+    return (json.dumps(data) + "\n").encode()
 
 
-def take_lock(project_dir, session_id, task, card=None):
+def take_lock(project_dir, session_id, task, card=None, scope=None):
     """Create the card lock (or, with card None, the project lock) for `session_id`.
 
     Exclusive create. The caller's own lock is refreshed in place. Refused while another
-    session holds a fresh lock that overlaps: the project lock blocks every card; a card
-    lock blocks that card and the project lock. A foreign stale lock is never taken over
-    here: reconcile its jobs, then `release --stale`.
+    session holds a fresh lock that overlaps: a card lock overlaps the same card and a
+    project lock with `"scope": "all"`; a project lock overlaps another project lock, and,
+    with `scope="all"`, every card lock. A foreign stale lock is never taken over here:
+    reconcile its jobs, then `release --stale`.
     """
+    if scope not in (None, "all") or (scope and card is not None):
+        raise Error(400, "invalid_scope", "scope 'all' applies to the project lock only")
     if not isinstance(session_id, str) or not session_id.strip():
         raise Error(400, "session_required", "Set RDASH_SESSION_ID (or pass --session) to take a lock")
     if not isinstance(task, str) or not task.strip() or len(task) > 200:
         raise Error(400, "invalid_task", "A short task description is required")
     project_dir = Path(project_dir)
     agent_lock_state(project_dir, session_id, card)
-    if card is None:
+    if card is None and scope == "all":
         busy = [ref for ref, path in card_locks(project_dir) if _foreign_fresh(path, session_id) is not None]
         if busy:
             raise Error(423, "cards_locked", "Other sessions hold card locks: %s; take a card lock instead, "
                         "or wait for them" % ", ".join(busy))
+    if card is None:
         path = project_dir / PROJECT_LOCK
     else:
         path = card_lock_path(project_dir, card)
@@ -194,11 +206,11 @@ def take_lock(project_dir, session_id, task, card=None):
         if state[0].get("session_id") != session_id:
             raise Error(423, "lock_stale_foreign", "%s belongs to %s and is stale; reconcile its jobs, then "
                         "release it with --stale" % (path, state[0].get("session_id", "?")))
-        publish_replace(path, _lock_data(session_id, task))
+        publish_replace(path, _lock_data(session_id, task, scope))
         return path
     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o644)
     with os.fdopen(fd, "wb") as stream:
-        stream.write(_lock_data(session_id, task))
+        stream.write(_lock_data(session_id, task, scope))
         stream.flush()
         os.fsync(stream.fileno())
     return path

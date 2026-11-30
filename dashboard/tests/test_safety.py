@@ -37,7 +37,7 @@ class SafetyTests(RepoTest):
         now = datetime.now(timezone.utc)
         values = [("broken", "project_locked_unreadable"), ("{}", "project_locked_unreadable"),
                   (json.dumps({"started": (now + timedelta(hours=1)).isoformat()}), "project_locked_unreadable"),
-                  (json.dumps({"started": now.isoformat()}), "project_locked"),
+                  (json.dumps({"started": now.isoformat(), "scope": "all"}), "project_locked"),
                   (json.dumps({"started": "2020-01-01"}), "project_locked_unreadable")]
         revision = cards.read_card(self.settings, "alpha", "question.md")["revision"]
         for value, code in values:
@@ -46,6 +46,10 @@ class SafetyTests(RepoTest):
             self.error(423, code, cards.create_idea, self.settings, "alpha", "Blocked")
             self.assertEqual(lock.read_text(), value)
             self.assertEqual(self.card.read_bytes(), SAMPLE)
+        value = json.dumps({"started": now.isoformat(), "session_id": "other", "task": "edit spec"})
+        lock.write_text(value)                                         # project-files lock: cards stay free
+        self.assertEqual(cards.create_idea(self.settings, "alpha", "Free")["metadata"]["title"], "Free")
+        self.error(423, "project_locked", safety.agent_lock_state, lock.parent, "s1")
         value = json.dumps({"started": (now - timedelta(hours=7)).isoformat()})
         lock.write_text(value)
         cards.edit_card(self.settings, "alpha", "question.md", revision, stage="parked")
@@ -78,7 +82,11 @@ class SafetyTests(RepoTest):
         safety.agent_lock_state(project, "s2")                       # project-wide write: free
         safety.take_lock(project, "s2", "other card", card="other.md")
         self.error(423, "card_locked", safety.take_lock, project, "s2", "t", card)
-        self.error(423, "cards_locked", safety.take_lock, project, "s3", "whole project")
+        self.error(423, "cards_locked", safety.take_lock, project, "s3", "rewrite cards", None, "all")
+        safety.take_lock(project, "s3", "edit spec")                  # project files: no card conflict
+        safety.agent_lock_state(project, "s2", card="new.md")          # a new card under a project lock: free
+        self.error(423, "project_locked", safety.agent_lock_state, project, "s2")  # spec write: blocked
+        safety.release_lock(project, "s3")
         revision = cards.read_card(self.settings, "alpha", "question.md")["revision"]
         with mock.patch.dict(os.environ, RDASH_SESSION_ID="s2"):
             self.error(423, "card_locked", cards.edit_card, self.settings, "alpha", card, revision, stage="parked")
@@ -94,8 +102,10 @@ class SafetyTests(RepoTest):
         old = project / ".locks" / "cards" / "other.md.lock"
         old.write_text(json.dumps(dict(session_id="s2", started="2020-01-01T00:00:00+00:00", task="t")))
         self.error(423, "lock_stale_foreign", safety.take_lock, project, "s3", "t", "other.md")
-        safety.take_lock(project, "s3", "whole project")              # stale card locks do not block
+        safety.take_lock(project, "s3", "whole project", None, "all")  # stale card locks do not block
+        self.assertIn('"scope": "all"', (project / ".agent-lock").read_text())
         self.error(423, "project_locked", safety.take_lock, project, "s1", "t", card)
+        self.error(400, "invalid_scope", safety.take_lock, project, "s1", "t", card, "all")
         self.assertEqual(safety.release_lock(project, "s1", "other.md", stale=True), old)
         safety.release_lock(project, "s3")
         self.assertFalse((project / ".agent-lock").exists())

@@ -115,9 +115,12 @@ readiness/source checks take no lock. Two scopes, so sessions on different cards
 do not block each other:
 
 - **Card lock** `projects/<p>/.locks/cards/<card ref>.lock`: one card, its steps, launches and the
-  scripts and results it alone owns. The normal lock.
-- **Project lock** `projects/<p>/.agent-lock`: project-wide files (spec, state, loop, lessons, a new
-  card from the board) and every card. Take it only for that; it waits while others hold card locks.
+  scripts and results it alone owns. The normal lock, and the one to take when creating a new card
+  (lock the ref you are about to write).
+- **Project lock** `projects/<p>/.agent-lock`: project-wide files only (spec, state, loop, lessons,
+  README). It does not block card locks, and card locks do not block it. A project lock with
+  `"scope": "all"` (`take --all`; the supervisor's) also covers every card and waits while others hold
+  card locks; use it only to rewrite cards across the project.
 
 ```bash
 export RDASH_SESSION_ID=<your session id>

@@ -52,7 +52,7 @@ class ProjectLock:
 
     def _data(self):
         return encode(dict(session_id=self.owner, started=datetime.now(timezone.utc).isoformat(),
-                           task="rdash supervisor", pid=os.getpid(), host=socket.gethostname())).encode()
+                           task="rdash supervisor", scope="all", pid=os.getpid(), host=socket.gethostname())).encode()
 
     def refresh(self):
         with safety.writer_lock(self.settings):

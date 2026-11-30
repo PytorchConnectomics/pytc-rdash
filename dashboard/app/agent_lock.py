@@ -4,9 +4,11 @@
     python3 -m dashboard.app.agent_lock release --project P --card cards-ref.md
     python3 -m dashboard.app.agent_lock status  --project P
 
-Omit --card for the project lock (`<project>/.agent-lock`): project-wide work such as
-spec, state or a new card. A card lock (`<project>/.locks/cards/<ref>.lock`) covers one
-card, so several sessions can work on different cards of one project. The session is
+A card lock (`<project>/.locks/cards/<ref>.lock`) covers one card, including a card you
+are about to create, so several sessions can work on different cards of one project.
+Omit --card for the project lock (`<project>/.agent-lock`): project-wide files such as
+spec, state, loop or lessons; it does not block card locks. `--all` makes the project lock
+cover every card too (what the supervisor holds while it drives the project). The session is
 $RDASH_SESSION_ID unless --session is given; the board and launcher pass a holder's own
 locks when that variable matches. Locks are advisory and gitignored; see safety.py.
 """
@@ -56,6 +58,7 @@ def main(argv=None):
     parser.add_argument("--task", help="take: what the session is doing")
     parser.add_argument("--session", help="default: $RDASH_SESSION_ID")
     parser.add_argument("--stale", action="store_true", help="release: also a foreign lock over 6 h old")
+    parser.add_argument("--all", action="store_true", help="take, project lock: also block every card")
     args = parser.parse_args(argv)
     try:
         settings = Settings.from_env()
@@ -66,7 +69,8 @@ def main(argv=None):
         if args.action == "status":
             out = status(project_dir)
         elif args.action == "take":
-            path = _with_writer(settings, lambda: take_lock(project_dir, session, args.task or "", args.card))
+            path = _with_writer(settings, lambda: take_lock(project_dir, session, args.task or "", args.card,
+                                                                  "all" if args.all else None))
             out = dict(taken=str(path), session_id=session)
         else:
             path = _with_writer(settings, lambda: release_lock(project_dir, session, args.card, args.stale))
