@@ -8,6 +8,10 @@ library docs (`tools/`). **No project content lives here.** Projects live in the
 
 A board fix made by either team lands here through a PR. Each workbench adopts the reviewed tooling revision in its checkout.
 
+## Choosing a workspace
+
+rdash drives the task. The workspace owns its question, evidence and decision. A scientific objective uses the team's project records. A dw-os design objective uses the operating repository's `workflow/` workspace, even when the implementation belongs to another component. The [interactive driver](SKILL.md#choose-the-workspace) resolves both.
+
 ## Using it from a team repo
 
 [`/rdash`](SKILL.md) handles a routine board or job request. [`/rdash-full`](skills/rdash-full/SKILL.md) owns a benchmarked objective from planning through handoff. A lane driver reads

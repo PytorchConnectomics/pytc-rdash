@@ -1,8 +1,8 @@
 ---
 name: rdash
-description: Operate a research board, update a straightforward task, submit a specified authorized job, or inspect its receipt.
+description: Drive a routine research task or dw-os design review, check its status, or execute a specified authorized step.
 ---
 
 # rdash
 
-Load the [shared interactive workflow](../../SKILL.md) and the owning workbench's team-specific `skills/rdash/SKILL.md`. If the two paths resolve to the same file, continue with the shared workflow and the workbench's `CLAUDE.md`.
+Start with [Choose the workspace](../../SKILL.md#choose-the-workspace) in the shared driver. For a research project, if the team skill resolves back here, use the shared driver and the workbench's `CLAUDE.md`.

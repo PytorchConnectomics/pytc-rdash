@@ -1,13 +1,21 @@
 ---
 name: rdash-full
-description: Plan and advance a benchmarked research objective with Probe, rdash, and ccc-duet when implementation is required.
+description: Drive a benchmarked research objective or dw-os design experiment through planning, execution and evaluation.
 ---
 
 # rdash-full
 
-Resolve the owning workbench from the project, current checkout or previous assignment. Read its `CLAUDE.md`, team-specific `skills/rdash/SKILL.md` and project instructions. Preserve its existing board, authoring and authorized launch commands. A status request reads state. An explicit launch request follows the team's launch route. For an objective such as “improve thin-branch segmentation,” use the handoff below.
+Use the [shared driver's workspace selection](../../SKILL.md#choose-the-workspace). Resume from the decision and evidence in that workspace. A status request reads state.
 
-For an evaluation of the research workflow itself, identify the repository and host that own the workflow. Use an approved local replay as the experiment when it can answer the question. For example, a knowledge-ingest audit can compare two selectors on the same frozen candidate pool. Keep its packet, results and proposed change with the workflow owner. A team job card or a cluster allocation is needed only if that team actually owns required work.
+## dw-os design experiment
+
+Resume the matching review in `workflow/reviews/`. For a new design experiment, open a dated review there. Read the relevant design and reuse earlier evidence. Freeze the baseline, comparison and acceptance measure before testing. Use the [Probe model policy](../../probe/model-routing.md) for an unresolved choice. Run an authorized replay in the component checkout. Use ccc-duet there if a code change is needed. Record the measured result, component revision or artifact link, and next decision in the review. When the design is adopted, update the relevant `workflow/design/` document.
+
+For daily KB intake, compare two selectors on the same captured candidates with the same number of displayed items. Record a missing manifest in the review and implement capture in `kb/` when authorized. The dw-os session owns this replay on the host with the inputs. A public panel can return advice. The research-lane card monitors pick up work explicitly handed to their boards.
+
+## Research project
+
+Read the owning workbench's `CLAUDE.md`, team skill and project instructions. For an objective such as improving thin-branch segmentation, use the team's existing board, authoring and launch routes.
 
 1. Find the matching question, active focus, card and branch. Read their latest evidence, ownership and outstanding job or decision first. Reuse an existing assignment. If the same words identify two projects with different benchmarks, resolve that from context or ask which project. In the presence of a writer lock, inspect or communicate through the team's supported handoff.
 2. Use the nested [Probe skill](../../probe/SKILL.md) at the project's adopted revision. Identify the overall acceptance benchmark and the next test that can change a decision. Use its baseline, split and regression checks. An existing prepared experiment continues at its first unfinished step. For a new hypothesis, use the project's failed attempts and a source from its approved KB when that source suggests a distinguishing prediction or control.
