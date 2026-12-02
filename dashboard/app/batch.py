@@ -99,7 +99,6 @@ def create(settings, project, name, date, values, host="cajal"):
         raise Error(400, "invalid_batch", "missing %s, unknown %s, unsafe values %s" % (missing, unknown, bad))
     with writer_lock(settings):
         root = resolve_within(settings.repo_root, "projects", project)
-        agent_lock_state(root)
         cards = resolve_within(root, "cards")
         cards.mkdir(exist_ok=True)
         existing = [read_card(settings, project, p.name) for p in sorted(cards.glob("batch-*.md"))]
@@ -121,6 +120,7 @@ def create(settings, project, name, date, values, host="cajal"):
         lines += ["- [ ] **%s** — %s" % (s["name"], s.get("check", "")) for s in plan["steps"]]
         lines += ["", "## Status", "", "```probe-status", json.dumps(fence, indent=2), "```", ""]
         path = resolve_within(cards, "batch-%s_%s.md" % (date, name))
+        agent_lock_state(root, card=path.name)  # a new card: its own lock scope
         try:
             publish_link(path, "\n".join(lines).encode("utf-8"))
         except FileExistsError:

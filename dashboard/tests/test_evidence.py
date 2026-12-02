@@ -220,5 +220,13 @@ class EvidenceTests(RepoTest):
     def test_feedback_respects_existing_project_lock(self):
         receipt = self.preview()
         lock = self.card.parent.parent / ".agent-lock"
-        lock.write_text(json.dumps(dict(session_id="another-session", started=datetime.now(timezone.utc).isoformat())))
+        lock.write_text(json.dumps(dict(session_id="another-session", started=datetime.now(timezone.utc).isoformat(),
+                                        scope="all")))
         self.error(423, "project_locked", self.feedback, receipt)
+
+    def test_feedback_respects_existing_card_lock(self):
+        receipt = self.preview()
+        lock = self.card.parent.parent / ".locks" / "cards" / (self.card.name + ".lock")
+        lock.parent.mkdir(parents=True)
+        lock.write_text(json.dumps(dict(session_id="another-session", started=datetime.now(timezone.utc).isoformat())))
+        self.error(423, "card_locked", self.feedback, receipt)

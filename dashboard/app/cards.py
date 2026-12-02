@@ -207,7 +207,6 @@ def create_idea(settings, project, title, track="model", idea=None):
     with writer_lock(settings):
         info = get_project(settings, project)
         root = resolve_within(settings.repo_root, "projects", project)
-        agent_lock_state(root)
         inbox = resolve_within(root, "cards", "inbox")
         inbox.mkdir(parents=True, exist_ok=True)
         ids = set()
@@ -255,6 +254,7 @@ def create_idea(settings, project, title, track="model", idea=None):
             path = resolve_within(inbox, stem + ".md")
             if path.exists() or identifier in ids:
                 continue
+            agent_lock_state(root, card="inbox/" + path.name)  # a new card: its own lock scope
             values = dict(id=identifier, title=title, project=project, track=track,
                           stage="idea", created=_today(), updated=_today())
             if settings.owner:
