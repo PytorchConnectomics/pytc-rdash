@@ -28,7 +28,7 @@ Sibling policies: [pm model routing](https://github.com/donglaiw/dw-pm/blob/main
 
 ## Driver roles
 
-The lane driver pins one provider, model and effort per card step in `pm/scripts/night/role_steps.py` (`MODELS`). That code is authoritative. As of 2026-12-01: collect = Haiku low; plan and interpret = Fable max or Astra ultra; implement = Opus medium; review = Astra high. Max/ultra is worth paying only when the step changes a decision. A step that continues a preregistered branch should run at high effort.
+The lane driver pins one provider, model and effort per card step in `pm/scripts/night/role_steps.py` (`MODELS`). That code is authoritative. As of 2026-12-02 (DW): collect = Haiku low; plan and interpret = Gemini 4 Neon high or Astra ultra, whichever has the more urgent unused quota (Claude's heavy steps moved to Neon so Claude quota stays for daytime sessions); implement = Opus medium; review = Astra high. Neon may read the worktree but not write, run commands or fetch URLs. Max/ultra is worth paying only when the step changes a decision. A step that continues a preregistered branch should run at high effort.
 
 ## Initiative: use idle quota on research
 
