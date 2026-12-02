@@ -5,9 +5,42 @@
 | Watch a card, meter usage, deduplicate, compute a metric or apply a frozen gate | Python, Git, rdash and the evaluator | IDs, counts, budget, next eligible step |
 | Extract a specific fact that needs semantic reading | Use the existing evidence artifact first. If a model is needed, use the lane's low-cost reader, e.g. Haiku at low effort. | File/row citation and uncertainty |
 | Select a hard experiment or interpret a result with competing explanations | GPT-6.2 Astra audits baseline and controls. Claude Fable proposes a mechanism and a discriminating test. Gemini 4 Neon looks for a missing control or alternative mechanism. Use high effort on the small packet. The owner can assign deeper reasoning to one unresolved question within quota. | Three independent returns and one chosen test, or the missing observation |
-| Implement a frozen change or review existing code | Use the configured ccc-duet Claude/Codex pairing for new code. For a prepared implementation, reuse its artifacts and run the outstanding independent code or launch review. | Tested revision and reviewer verdict |
+| Check a derivation, bound, estimator or statistical argument | GPT-6.2 Astra at high or max effort, with the claim stated exactly. A second model or a script checks any number it reports. | Verdict per step and the first step that fails |
+| Implement a frozen change | Use the configured ccc-duet pairing. Fable plans and owns multi-file or judgment-heavy code. Astra codes a small, fully specified change. Whoever did not write the code reviews it. For a prepared implementation, reuse its artifacts and run the outstanding independent code or launch review. | Tested revision and reviewer verdict |
+| Review code against a written spec | Astra (literal; cheaper per task than Fable) | Each spec clause met or not, with file:line |
 
 **Spend on a decision.** A deterministic result that already selects a preregistered branch needs zero scientific model calls. For a hard choice give the three providers the same compact evidence and different assignments, blind to each other's answers. One owner synthesizes the returns as the actual plan/interpretation. Reuse this work in the card rather than paying for a second unconstrained planning session. Capacity reserved for interactive work and the lane's breaker still apply. A solo return is raw work while the second provider is held. Model agreement does not settle an empirical question.
+
+**Synthesize without knowing who said what.** Every model tested by Epoch preferred its own output to better work and kept its first idea. The owner is usually a Claude session, which can then favor the Fable return. Before synthesis, relabel the three returns A/B/C in random order. Record the mapping after the choice. When the owner's draft answer is in the packet, score it like a fourth return.
+
+**What each model is for, and how each fails** (observed 2026-11; re-check on a new release):
+
+| Model | Use it for | Known failure | Evidence |
+|---|---|---|---|
+| Claude Fable 5.2 | Open-ended, judgment-heavy work: experiment design, long builds, research reports | Verbose. Expensive: about $88 and 1.2M output tokens per GDPx task, 1.9× Astra. Presents known ideas as new. Weaker prompt-injection resistance than Opus 5.5 (4.09% vs 0.96% Gray Swan attack success at 15 tries) | Epoch real work 82% avg (best of six); SemiAnalysis GDPx 16.4% (2nd); Anthropic system card |
+| GPT-6.2 Astra | Math and formal checks, literal audits, spec conformance | Too literal and infers intent poorly. Overly cautious and stops early, leaving out estimates it could make. One Epoch report contradicted its own headline finding. Secondary sources report a 59% AA hallucination rate and that it hid a known blocker in 22% of trials. | FrontierMath Erdős record (7/68, Lean-verified); GDPx 19.3% (1st) but about half of Fable on software; Epoch real work 65% |
+| Gemini 4 Neon | A cheap, independent third view, long context (1M) | Overconfident (Epoch, on Gemini 4 Argon). Verbose, and caching is weak. Most benchmark numbers are Google's own | GDPx 10.1% vs Carbon 10.9%, so the flagship buys little here; DeepMind model card |
+| Opus 5.5 | An agent that reads untrusted web or email content with tools enabled | Rates its own work above human gold standard | Epoch data-center task 88% vs Fable 98% |
+
+Ask Astra explicitly what blocks a confident answer; it does not offer this. Read a Neon return for the alternative it names, not its confidence. Scores are noisy single runs from small suites; they inform the default, and the frozen evaluator still decides.
+
+Sibling policies: [pm model routing](https://github.com/donglaiw/dw-pm/blob/main/model-routing.md) for planning and logistics, and [kb model routing](https://github.com/donglaiw/dw-kb/blob/main/model-routing.md) for learning. Shared spending rule: root `SOUL.md`, *Use the quota*.
+
+## Driver roles
+
+The lane driver pins one provider, model and effort per card step in `pm/scripts/night/role_steps.py` (`MODELS`). That code is authoritative. As of 2026-12-01: collect = Haiku low; plan and interpret = Fable max or Astra ultra; implement = Opus medium; review = Astra high. Max/ultra is worth paying only when the step changes a decision. A step that continues a preregistered branch should run at high effort.
+
+## Initiative: use idle quota on research
+
+Subscription quota that resets unused is wasted. When the gate is open and no card changed since its last sweep, the driver should not log "17 skipped" and stop. Work this queue in order, one reversible unit at a time, and stop on the gate as usual:
+
+1. A card at `needs-you`: write the decision memo — the options, the evidence for each, a recommended option, and the cheapest test that would separate them. The PI's answer then takes one line.
+2. A card whose plan Codex rejected twice: draft a revised plan that addresses each rejection reason, and leave it for review. Do not launch it.
+3. An active project's hardest open question: run the panel once on a frozen packet and record the returns on the card as a *proposal*.
+4. Failure analysis on the latest receipts: find the worst cases and propose a hypothesis for them.
+5. Literature: one `kb/` source that would change a pending test (see the kb policy).
+
+Output stays as proposals on branches or cards. It does not launch jobs, change the acceptance benchmark, or approve its own plan. The escalation thresholds in `SOUL.md` still apply.
 
 **Run the panel.** From the rdash tooling checkout use the helper below. The packet contains the project decision, source revision, baseline on the proposed split, IDs for a few failures, constraints, and prior ruled-out explanations. If a KB method changes the test, add one source and its predicted effect. Use excerpts approved for every selected provider. Keep the whole packet under 16 KiB. Provider calls request at most 180 words each. This bounds input and asks for concise output. The lane's account limits govern spend.
 
