@@ -18,8 +18,8 @@ skill path also works. The catalog is also on GitHub (requires repository access
   supported. Keep both.
 - **Curated agent-repo adapters:** `dw-kb/skills/AGENT_REPOS.md` — literature
   triage, biomedical tool selection, evidence review, code surveys and ZGCM
-  recipes. In dw-os these are linked into this repository's `skills/` for
-  OpenClaw discovery; the editable definitions remain in dw-kb.
+  recipes. In dw-os these are symlinked into root `.agents/skills/` and
+  `.claude/skills/` (`pm/scripts/link-skills.py`); editable definitions remain in dw-kb.
 - **AI-Research-SKILLs** (Orchestra, by category): `dw-kb/skills/external/AI-Research-SKILLs/`
 - **Advisory focus review:** `dw-kb/skills/research/research-depth/`
 - **Preregistration adapter:** `dw-kb/skills/research/preregister-experiment/`
