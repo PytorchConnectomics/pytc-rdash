@@ -11,8 +11,8 @@ a BC checkout (the established BC location is
 skill path also works. The catalog is also on GitHub (requires repository access):
 [dw-kb/skills/SKILLS_INDEX.md](https://github.com/donglaiw/dw-kb/blob/main/skills/SKILLS_INDEX.md).
 
-- **Full catalog/index:** `dw-kb/skills/SKILLS_INDEX.md` (includes `research/`, `engineering/`, `logistics/`, and pinned `external/` collections)
-- **Software-engineering craft (AI Hero):** `dw-kb/skills/external/aihero/INDEX.md` —
+- **Full catalog/index:** `dw-kb/skills/SKILLS_INDEX.md` (includes `research/`, `engineering/`, `logistics/`, `harness/`, and the pinned third-party collections inside them)
+- **Software-engineering craft (AI Hero):** `dw-kb/skills/harness/aihero/INDEX.md` —
   debugging, testing, module design, and writing for agents. These govern
   whether *code* is correct; `probe` governs whether a *scientific claim* is
   supported. Keep both.
@@ -20,7 +20,7 @@ skill path also works. The catalog is also on GitHub (requires repository access
   triage, biomedical tool selection, evidence review, code surveys and ZGCM
   recipes. In dw-os these are symlinked into root `.agents/skills/` and
   `.claude/skills/` (`pm/scripts/link-skills.py`); editable definitions remain in dw-kb.
-- **AI-Research-SKILLs** (Orchestra, by category): `dw-kb/skills/external/AI-Research-SKILLs/`
+- **AI-Research-SKILLs** (Orchestra, by category): `dw-kb/skills/research/AI-Research-SKILLs/`
 - **Advisory focus review:** `dw-kb/skills/research/research-depth/`
 - **Preregistration adapter:** `dw-kb/skills/research/preregister-experiment/`
   resolves the project's adopted probe method; it does not duplicate gate rules.
@@ -34,20 +34,20 @@ Preferred for this lab (paths under `dw-kb/skills/`):
 
 | Task | Skill |
 |------|-------|
-| Image segmentation | `external/AI-Research-SKILLs/18-multimodal/segment-anything/` |
-| Multi-GPU training | `external/AI-Research-SKILLs/08-distributed-training/pytorch-lightning/` |
-| Training monitoring | `external/AI-Research-SKILLs/13-mlops/tensorboard/` |
-| Training recipes | `external/AI-Research-SKILLs/10-optimization/ml-training-recipes/` |
-| Paper figures / writing | `external/AI-Research-SKILLs/20-ml-paper-writing/` |
-| Research ideation | `external/AI-Research-SKILLs/21-research-ideation/brainstorming-research-ideas/` |
-| Full autonomous research | `external/AI-Research-SKILLs/0-autoresearch-skill/` |
+| Image segmentation | `research/AI-Research-SKILLs/18-multimodal/segment-anything/` |
+| Multi-GPU training | `research/AI-Research-SKILLs/08-distributed-training/pytorch-lightning/` |
+| Training monitoring | `research/AI-Research-SKILLs/13-mlops/tensorboard/` |
+| Training recipes | `research/AI-Research-SKILLs/10-optimization/ml-training-recipes/` |
+| Paper figures / writing | `research/AI-Research-SKILLs/20-ml-paper-writing/` |
+| Research ideation | `research/AI-Research-SKILLs/21-research-ideation/brainstorming-research-ideas/` |
+| Full autonomous research | `research/AI-Research-SKILLs/0-autoresearch-skill/` |
 | Advisory focus/pivot review within an assigned project | `research/research-depth/` |
 | Preregistration through the project's adopted probe protocol | `research/preregister-experiment/` |
 | Code discipline | `engineering/code-writing-rules/` |
-| A hard bug or a performance regression in research code | `external/aihero-skills/skills/engineering/diagnosing-bugs/` |
-| Deciding what to test, and where the seam goes | `external/aihero-skills/skills/engineering/tdd/` with `external/aihero-skills/skills/engineering/codebase-design/` |
-| Sharpening an underspecified request before building | `external/aihero-skills/skills/productivity/grilling/` |
-| Writing or editing a `CLAUDE.md`, `SKILL.md`, or any agent-read doc | `external/aihero-skills/skills/productivity/writing-for-agents/` |
+| A hard bug or a performance regression in research code | `harness/aihero-skills/skills/engineering/diagnosing-bugs/` |
+| Deciding what to test, and where the seam goes | `harness/aihero-skills/skills/engineering/tdd/` with `harness/aihero-skills/skills/engineering/codebase-design/` |
+| Sharpening an underspecified request before building | `harness/aihero-skills/skills/productivity/grilling/` |
+| Writing or editing a `CLAUDE.md`, `SKILL.md`, or any agent-read doc | `harness/aihero-skills/skills/productivity/writing-for-agents/` |
 
 ## Bundled here
 

@@ -50,7 +50,7 @@ For a project using `probe`, its existing `loop.md` or equivalent records the ad
 
 ### Debugging, testing, and module design
 
-Three reusable disciplines live in `dw-kb/skills/external/aihero-skills/skills/`; read the
+Three reusable disciplines live in `dw-kb/skills/harness/aihero-skills/skills/`; read the
 selected `SKILL.md` before the matching task, rather than re-deriving it here.
 
 | Situation | Read |
