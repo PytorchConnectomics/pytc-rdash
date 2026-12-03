@@ -134,13 +134,14 @@ python3 -m dashboard.app.agent_lock release --project <p> --card <ref>.md
 {"session_id": "abc123", "started": "2026-04-06T14:30:00+00:00", "task": "fiber_seg Stage 0b"}
 ```
 
-- `take` is an exclusive create; your own lock is refreshed in place. It refuses while another
-  session holds a fresh (< 6 h) lock that overlaps: the project lock overlaps every card, a card lock
-  overlaps its card and the project lock.
-- The board and launcher refuse a card write under another session's fresh lock on that card or on
-  the project, and a project-wide write under another session's fresh project lock. The holder
-  passes by exporting `RDASH_SESSION_ID` equal to the lock's `session_id`. A lock that is not this
-  JSON is refused as unreadable.
+- `take` creates a lock exclusively and refreshes the caller's own lock. Two card writers can
+  work concurrently on different cards. A fresh foreign lock on the same card, or a project
+  lock marked `"scope": "all"`, blocks a card writer.
+- An ordinary project lock covers shared project files and can coexist with card locks. A
+  project-wide writer needs exclusive ownership of the project lock. Taking `--all` also requires
+  foreign card locks to be clear. A fresh lock is less than six hours old.
+- The board and launcher check the lock scope of each write. The holder identifies its session
+  through `RDASH_SESSION_ID`. An unreadable lock fails closed.
 - An older lock does not prove that its job stopped. Reconcile actual run/job state and ownership
   before takeover; `release --stale` removes a foreign lock only once it is over 6 h old. This
   convention does not implement distributed locking or automatic recovery.
