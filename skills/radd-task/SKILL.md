@@ -61,8 +61,8 @@ piece of radd-hypo discipline a job card still needs.
 
 ### 4. Write the card
 
-Path `projects/<project>/cards/YYYY-MM-DD_<slug>.md`, frontmatter with all seven
-keys, `stage: jobs`, `track:` and optionally `task:` (`data`, `deep-learning`, `decoding`
+Path `projects/<project>/cards/YYYY-MM-DD_<slug>.md`, frontmatter with every key
+[`schema.md`](../../schema.md) requires, `stage: jobs`, `track:` and optionally `task:` (`data`, `deep-learning`, `decoding`
 `evaluation` or `qc`) to group the card with the others serving the same piece of work.
 When the project's `spec.md` has a `## TRACKS` block, `track:` names the declared
 track(s) the card serves, comma separated (`track: clahe, 8-bit`), or `shared` for a
@@ -77,6 +77,11 @@ project: <project directory name>
 track: job
 task: data
 stage: jobs
+state: working
+hypothesis: none
+verdict: open
+evidence: none
+prior: <lessons/ file(s) consulted, or none>
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 ---

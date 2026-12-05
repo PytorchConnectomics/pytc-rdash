@@ -26,8 +26,9 @@ session declarations are preserved. The goal detail panel shows budgets,
 decisions and available evidence. See the supervisor's current scope and
 limitations for execution and live verification.
 
-Copy the template into a project's `cards/` directory. Required frontmatter:
-`id`, `title`, `project`, `track`, `stage`, `created`, `updated`. The `project`
+Copy the template into a project's `cards/` directory. The required frontmatter
+and project layout are the rule in [`../schema.md`](../schema.md); the parser
+currently enforces `id`, `title`, `project`, `track`, `stage`, `created`, `updated`. The `project`
 value must match its project directory. Keep IDs stable across renames.
 Optional `task:` groups several cards under one piece of the project's work;
 the conventional values are `data`, `model`, `deployment` and `evaluation`, and
@@ -42,7 +43,7 @@ top-level `tasks` list in the fence fixes the project's task columns and their o
 Stages are `idea`, `formulating`, `probing`, `reviewing`, and `parked`.
 Card stage is distinct from job status, measurement validity, and scientific verdict.
 
-Optional `state:` is the one signal an agent thread declares (`working`, `needs-you`,
+Required `state:` (see `../schema.md`) is the one signal an agent thread declares (`working`, `needs-you`,
 `paused`, `done`; `dashboard/app/needs_you.py`). `needs-you` is the bell: it is read
 before any inferred owner, and it is valid only with a `## Needs you` section of one to
 three numbered options and a `Recommendation:` line (template). Focus notebooks

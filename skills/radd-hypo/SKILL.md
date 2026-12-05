@@ -81,7 +81,7 @@ order, memory sizing. A fresh session will hit them.
 Path: `projects/<project>/cards/YYYY-MM-DD_<slug>.md`. Slug is lowercase
 `[a-z0-9._-]`, ≤ 80 characters before `.md`. Create `cards/` if absent.
 
-Frontmatter is the dashboard contract — all seven keys, `project` matching the directory
+Frontmatter is the dashboard contract — every key [`schema.md`](../../schema.md) requires, `project` matching the directory
 name exactly, `id` stable across renames, stage one of `idea`, `formulating`, `probing`,
 `reviewing`, `parked`:
 
@@ -92,6 +92,11 @@ title: <the question, as a question>
 project: <project directory name>
 track: <lowercase slug, e.g. model, decode, data, infra>
 stage: formulating
+state: working
+hypothesis: <one falsifiable sentence>
+verdict: open
+evidence: none
+prior: <lessons/ file(s) consulted, or none>
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 ---
