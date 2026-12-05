@@ -5,6 +5,10 @@ project: PROJECT
 track: model
 stage: idea
 state: working
+hypothesis: one falsifiable sentence, or none for engineering work
+verdict: open
+evidence: none
+prior: none
 created: YYYY-MM-DD
 updated: YYYY-MM-DD
 ---
