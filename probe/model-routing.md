@@ -4,6 +4,7 @@
 |---|---|---|
 | Watch a card, meter usage, deduplicate, compute a metric or apply a frozen gate | Python, Git, rdash and the evaluator | IDs, counts, budget, next eligible step |
 | Extract a specific fact that needs semantic reading | Use the existing evidence artifact first. If a model is needed, use the lane's low-cost reader, e.g. Haiku at low effort. | File/row citation and uncertainty |
+| Review a changed card overnight (proposed pilot) | Code selects one eligible change. Neon reads a cleared packet with tools disabled. | One discrepancy tied to a receipt, one missing observation, or no finding. [Pilot](#nightly-card-retrospective-proposed-pilot) |
 | Select a hard experiment or interpret a result with competing explanations | GPT-6.2 Astra audits baseline and controls. Claude Fable proposes a mechanism and a discriminating test. Gemini 4 Neon looks for a missing control or alternative mechanism. Use high effort on the small packet. The owner can assign deeper reasoning to one unresolved question within quota. | Three independent returns and one chosen test, or the missing observation |
 | Check a derivation, bound, estimator or statistical argument | GPT-6.2 Astra at high or max effort, with the claim stated exactly. A second model or a script checks any number it reports. | Verdict per step and the first step that fails |
 | Implement a frozen change | Use the configured ccc-duet pairing. Fable plans and owns multi-file or judgment-heavy code. Astra codes a small, fully specified change. Whoever did not write the code reviews it. For a prepared implementation, reuse its artifacts and run the outstanding independent code or launch review. | Tested revision and reviewer verdict |
@@ -11,7 +12,9 @@
 
 **Spend on a decision.** A deterministic result that already selects a preregistered branch needs zero scientific model calls. For a hard choice give the three providers the same compact evidence and different assignments, blind to each other's answers. One owner synthesizes the returns as the actual plan/interpretation. Reuse this work in the card rather than paying for a second unconstrained planning session. Capacity reserved for interactive work and the lane's breaker still apply. A solo return is raw work while the second provider is held. Model agreement does not settle an empirical question.
 
-**Synthesize without knowing who said what.** Every model tested by Epoch preferred its own output to better work and kept its first idea. The owner is usually a Claude session, which can then favor the Fable return. Before synthesis, relabel the three returns A/B/C in random order. Record the mapping after the choice. When the owner's draft answer is in the packet, score it like a fourth return.
+**Protect the first read.** Build the common packet from the question, original artifacts and frozen decision rule. Include failed and null observations. Hold back the owner's preferred explanation, earlier reviewer prose and provider identities. Keep the owner's hypothesis as a separate candidate. If it takes an agent to transcribe an artifact, give the reviewers its source locator and check the transcription before reuse.
+
+**Choose against the frozen criteria.** The panel helper saves provider-labelled responses. For synthesis, give a fresh reviewer only randomly ordered A/B/C answer texts and the evidence packet. Include an existing owner proposal as another anonymous candidate. Record the chosen test, strongest objection and supporting evidence before revealing the mapping. When the answers disagree about a number, reopen the receipt or replay the frozen evaluator. For a comparison of models themselves, give each the same assignment and budget, and record tool access and actual usage. The panel's different scientific roles serve a different question.
 
 **What each model is for, and how each fails** (observed 2026-11; re-check on a new release):
 
@@ -30,9 +33,19 @@ Sibling policies: [pm model routing](https://github.com/donglaiw/dw-pm/blob/main
 
 The lane driver pins one provider, model and effort per card step in `pm/scripts/night/role_steps.py` (`MODELS`). That code is authoritative. As of 2026-12-02 (DW): collect = Haiku low; plan and interpret = Gemini 4 Neon high or Astra ultra, whichever has the more urgent unused quota (Claude's heavy steps moved to Neon so Claude quota stays for daytime sessions); implement = Opus medium; review = Astra high. Neon may read the worktree but not write, run commands or fetch URLs. Max/ultra is worth paying only when the step changes a decision. A step that continues a preregistered branch should run at high effort.
 
+## Nightly card retrospective (proposed pilot)
+
+The proposed integration point is the BC night sweep's existing run folder and handoff. Start with one cleared historical card whose baseline and gate can be checked from a receipt. Withhold the recorded interpretation and check whether Neon identifies what the gate would actually decide. If that replay passes, try the following for seven days. The budget is one Neon call for the replay and at most one per eligible night. The three-provider panel remains reserved for a changed scientific decision.
+
+1. The lane selects at most one card per night with a new material receipt, failed check or closure. Respect its existing quota reserve, breaker and interactive work. Build the packet locally from the card revision, frozen rule, baseline and cited receipt excerpts. Only public or explicitly Neon-cleared material is eligible. Private Mindspan evidence stays in its workbench. Deduplicate on card revision and evidence digest, and skip a night with no eligible change.
+2. Give Neon one tool-less read of the evidence before showing it the card author's interpretation. Ask what the card predicted, what happened, and what check could change the next step. For example, if a baseline already satisfied the success threshold before the run, ask what improvement the experiment could actually distinguish. Request at most 120 words, with a receipt citation for each observation. Label hypotheses and report missing evidence as unknown.
+3. Save the return with its packet hash, model and usage as a raw proposal in the existing project sweep folder. Compare it with the ordinary sweep's findings for the same card and receipt revision after both returns are saved. The owner checks each new finding against the artifact. Surface at most one check or decision in the existing handoff. The card writer retains transitions and launch authority.
+
+At day seven, count eligible cards, confirmed findings the ordinary sweep missed, unsupported flags, quota used and DW's review minutes. Keep the extra pass if it catches a material error or changes a next step within 15 minutes of DW review for the week. Retire it if it adds only duplicate or unsupported findings or exceeds that reading budget. Zero eligible cards leaves the trial inconclusive.
+
 ## Initiative: use idle quota on research
 
-Subscription quota that resets unused is wasted. When the gate is open and no card changed since its last sweep, the driver should not log "17 skipped" and stop. Work this queue in order, one reversible unit at a time, and stop on the gate as usual:
+When the gate is open, choose one reversible unit below if a pending decision still lacks that work. Reuse any completed return for the same question and evidence. If nothing qualifies, end the sweep.
 
 1. A card at `needs-you`: write the decision memo — the options, the evidence for each, a recommended option, and the cheapest test that would separate them. The PI's answer then takes one line.
 2. A card whose plan Codex rejected twice: draft a revised plan that addresses each rejection reason, and leave it for review. Do not launch it.
