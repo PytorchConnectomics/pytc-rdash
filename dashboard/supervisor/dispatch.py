@@ -50,11 +50,18 @@ def prepare(settings, store, goal, aid, generation, revision):
     with store.connection() as db:
         parameters = store._parameters(db, goal, aid, assignment, revision)
     project_root = safety.resolve_within(settings.repo_root, "projects", snapshot["project"])
-    command = [assignment["python"], "-u", str(safety.resolve_within(project_root, "04_bv_volume.py")),
+    command = [assignment["python"], "-u", str(_project_script(project_root, "04_bv_volume.py")),
                assignment["step"], "--vol", assignment["volume"]]
     for parameter, value in parameters.items():
         command.extend(["--" + parameter, str(value)])
     return store.reserve(goal, aid, generation, str(request), name, str(request), inputs, outputs, command, revision)
+
+
+
+def _project_script(project_root, name):
+    """A project's driver: `scripts/<name>` (schema.md layout), else the legacy top level."""
+    candidate = safety.resolve_within(project_root, "scripts", name)
+    return candidate if candidate.is_file() else safety.resolve_within(project_root, name)
 
 
 def submit(settings, store, scheduler, row):
@@ -81,7 +88,7 @@ def submit(settings, store, scheduler, row):
     confirmed = store.confirm_submittable(row["request_id"])
     project_root = safety.resolve_within(settings.repo_root, "projects", snapshot["project"])
     try:
-        job_id = scheduler.submit(confirmed, safety.resolve_within(project_root, "05_bv_step.sbatch"), manifest,
+        job_id = scheduler.submit(confirmed, _project_script(project_root, "05_bv_step.sbatch"), manifest,
                                   project_root, assignment["memory"], assignment["partition"])
     except (Error, OSError):
         return observe.recover_identity(store, scheduler, confirmed)
