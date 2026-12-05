@@ -61,6 +61,15 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(schema.split(path.read_text())[0]["evidence"], "receipts/123.json, volume_info.md")
         parse(path.read_bytes(), "alpha")
 
+    def test_off_list_stage_is_normalized(self):
+        path = self.card("a.md", stage="closed")
+        self.assertIn(("projects/alpha/cards/a.md", "invalid stage"), schema.lint(self.root))
+        schema.migrate(self.root)
+        meta = schema.split(path.read_text())[0]
+        self.assertEqual((meta["stage"], meta["state"]), ("parked", "done"))
+        self.assertIn("original `stage: closed`", path.read_text())
+        parse(path.read_bytes(), "alpha")
+
     def test_declared_state_is_kept_and_locks_are_skipped(self):
         kept = self.card("a.md", extra="state: working\n")
         locked = self.card("b.md")

@@ -24,6 +24,7 @@ projects/<project>/
 ├── lessons/           # one file per reusable lesson
 ├── runs/              # one entry per run: YYYY-MM-DD_<slug>/ holding receipt.md, summary.md, …
 ├── questions/         # Q-NNN_<slug>.md, when the project uses milestones
+├── goals/             # supervisor goal records, when the project uses the goal supervisor
 ├── scripts/           # project code: drivers, sbatch files, helpers
 └── notes/             # anything else worth keeping in Git: plans, handovers, papers, reviews
 ```
@@ -86,6 +87,9 @@ that state may be inferred for consistency:
 - `verdict`: missing → `open`; non-standard words mapped (`good-enough`,
   `sufficient` → `met`; `negative` → `failed`; anything else → `inconclusive`),
   with the original word kept in a dated body line.
+- `stage`: off-list words mapped (`done`, `closed` → `parked` with `state: done`;
+  `plan`, `planned` → `formulating`; `review`, `report` → `reviewing`), original kept
+  in a dated body line.
 - `hypothesis`: `none` for engineering and job cards; otherwise `FILL`.
 - `evidence`: `none` while open; otherwise up to three file references the card's own
   `## Evidence` section cites in backticks; otherwise `FILL`.
