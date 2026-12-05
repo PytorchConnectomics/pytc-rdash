@@ -30,7 +30,7 @@ receipts out of the card removes those rules.
    - `dashboard/bin/rsub <project> cards/<card>.md [--step S] [--test-only] [--ref R]`
      writes `<runs root>/<project>/receipts/<job>.json` (`dashboard/app/launch.py`);
    - `fsubmit` (focus questions on cajal) writes `/data/runs/focus/receipts/<job>.json`
-     naming its F-id (`rloop/focus/bin/fsubmit`).
+     naming its F-id (its tracked copy, `rloop/focus/bin/fsubmit`, was removed from dw-research on 2026-12-05; last present at `3b81257`).
 
    A receipt records the research revision and scripts tree, the staged snapshot,
    the results folder, the sbatch argv, who submitted it, and the code commit of
