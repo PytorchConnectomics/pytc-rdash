@@ -11,8 +11,8 @@ from .safety import (Error, agent_lock_state, backup, card_ref, publish_link,
                      publish_replace, resolve_within, writer_lock)
 
 
-# `jobs` is a parallel LANE, not a lifecycle step: radd-task cards describe a
-# unit of work to run and stay there until it lands, while radd-hypo cards walk
+# `jobs` is a parallel LANE, not a lifecycle step: job cards describe a
+# unit of work to run and stay there until it lands, while hypothesis cards walk
 # idea -> formulating -> probing -> reviewing. It is first so the queue reads
 # left-most on the board. Order here is the order the UI offers.
 STAGES = ("jobs", "idea", "formulating", "probing", "reviewing", "parked")

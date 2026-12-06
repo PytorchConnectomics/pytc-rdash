@@ -23,7 +23,7 @@ The tooling under `rdash/` is a submodule: never edit it here; send a tooling fi
 | You want | Do | Files |
 |---|---|---|
 | **A project** | copy `projects/TEMPLATE/` to `projects/<name>/`, fill `spec.md` (GOAL, TASK CONTRACT, TRACKS fence), add the label to `projects/config/project-labels.json` | `projects/<name>/spec.md`, `projects/config/project-labels.json` |
-| **A card** (a run or a question) | `rdash/skills/radd-task/SKILL.md` for "run this"; `rdash/skills/radd-hypo/SKILL.md` for "which is true". Owner-scoped ID `<PROJECT>-<TASK>-<owner>-<NNN>`, `owner:` in frontmatter, `state: working` | `projects/<name>/cards/YYYY-MM-DD_<owner>_<slug>.md` |
+| **A card** (a run or a question) | `rdash/skills/rdash/SKILL.md` + `rdash/dashboard/TEMPLATE.md` (`stage: jobs` for "run this"; hypothesis card via `/rdash-full` for "which is true"). Owner-scoped ID `<PROJECT>-<TASK>-<owner>-<NNN>`, `owner:` in frontmatter, `state: working` | `projects/<name>/cards/YYYY-MM-DD_<owner>_<slug>.md` |
 | **A notebook** (one person, two models, one iteration at a time) | create `focus/F-NNN.md` with frontmatter `state: working`, the standing report block, Goal and evaluator, State, Best, Tried, Next; rules in `rdash/rloop/focus/planner-loop/README.md` | `projects/<name>/focus/F-NNN.md` |
 | **Host config** | copy `projects/config/` to `~/.config/rdash/config` and edit *there*; the committed files are templates with placeholders | nothing committed; never your account name or a shared root |
 | **A lesson** | one file in `projects/<name>/lessons/`, naming the result file its number came from and the scope it holds for; add its row to `lessons/lessons.md` | `projects/<name>/lessons/lesson_<slug>.md` |

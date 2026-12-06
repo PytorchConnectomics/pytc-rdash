@@ -56,16 +56,11 @@ Preferred for this lab (paths under `dw-kb/skills/`):
   multi-provider research swarm campaign on one benchmarked question (1 `focus/F-NNN.md` notebook +
   `focus/F-NNN/swarm/` arms, rotating providers, CPU gate, blind dual audit, verified ledger, and
   1-in-4 control arm). Do not mint an `rdash` card per arm; graduate confirmed wins back to `rdash`.
-- **[radd-hypo](radd-hypo/SKILL.md)** — write one hypothesis or task as a
-  self-contained contract card under `projects/<project>/cards/`, validated by
-  `probe/scripts/check_readiness.py`, so a fresh Claude or Codex session can
-  execute it from the card alone. Install by symlink, as with `probe/`:
-  `ln -s "$PWD/skills/radd-hypo" ~/.claude/skills/radd-hypo`.
-
-- **[radd-task](radd-task/SKILL.md)** — capture one unit of work as a job card in
-  a project's `jobs` column, with the real submit commands and a `probe-status`
-  fence tracking its artifacts and SLURM jobs. Triggered by a prompt starting
-  `radd-task:`. Use `radd-hypo` instead when the request is really a question.
+- **[rdash](rdash/SKILL.md)** & **[rdash-full](rdash-full/SKILL.md)** — interactive board work,
+  job/hypothesis card authoring (templates consolidated in
+  [dashboard/TEMPLATE.md](../dashboard/TEMPLATE.md), status generator at
+  `dashboard/bin/radd_status.py`, retiring standalone `radd-hypo` and `radd-task`), and Probe
+  experiment design.
 
 - **[extend-workbench](extend-workbench/SKILL.md)** — how any agent adds a project,
   card, notebook, host config or lesson to a workbench as a PR that passes the

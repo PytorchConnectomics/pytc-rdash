@@ -84,3 +84,27 @@ content requires operator roots documented in dashboard/README.md. Generated
 `radd-status` blocks remain handoff snapshots; the board collapses and age-labels
 them below the live artifact table. Refresh the snapshot with `--write` for a
 handoff, not to refresh the board. Health and session attach remain deferred.
+
+---
+
+## Card authoring rules (consolidated into `/rdash` and `/rdash-full`)
+
+Path: `projects/<project>/cards/YYYY-MM-DD_<slug>.md` (lowercase `[a-z0-9._-]`, ≤80 chars before `.md`; full frontmatter spec in [`schema.md`](../schema.md)). One card = one task or question; writing a card does **not** authorize execution.
+
+| Type | Use via | `stage` | `probe-contract` `kind` | Core sections |
+|---|---|---|---|---|
+| **Hypothesis / science card** ("which is true?") | `/rdash-full` | `idea` → `formulating` → `probing` → `reviewing` | `science` (requires `method`) or `exploration` | `## Objective`, `## Hypothesis` (H1, H0, confounds), `## Decision procedure`, `## Acceptance` (baseline + scope + forbidden claims), `## Evidence` (verified vs user-reported vs missing), `## Authority`, `## Status` |
+| **Job / task card** ("run this") | `/rdash` | `jobs` until landed (`hypothesis: none`) | `engineering` | `## Objective`, `## How to run` (real commands, host, env, measured resource sizing), `## Acceptance` (`- [ ]` checkboxes — board parses this exact heading), `## Evidence`, `## Authority`, `## Status` |
+
+If a "run this" request hides a comparison or "which is better" question, author it as a hypothesis card with its baseline and decision rule *before* running. Always label facts as **verified here** (with file/job locator), **user-reported** (dated, unverified), or **missing**.
+
+### Fences, validation, and status snapshots
+
+Include one `probe-contract` JSON fence (`schema_version: 1`, `kind`, and project-relative `references` pointing to headings in the same card) and one `probe-status` JSON fence (`schema_version: 1`, `host`, `artifacts`, `jobs`, optional `results`/`sessions`) above `<!-- radd-status:begin -->` / `<!-- radd-status:end -->`. Validate and refresh snapshots from the workbench root:
+
+```bash
+python3 -B rdash/probe/scripts/check_readiness.py projects/<project> --task cards/<file>.md
+python3 -B rdash/dashboard/bin/radd_status.py <project> --task cards/<file>.md --write
+```
+
+Exit 0 from `check_readiness.py` checks structure only (never scientific validity or launch permission). Unreachable paths/jobs report `unknown`, never guessed. Move landed job cards off `stage: jobs` and promote durable conclusions to `lessons/`.

@@ -98,7 +98,7 @@ Run at the campaign's review threshold (default: 10 scored arms, 30 GPU-h, or re
    walls (frozen evaluator, CPU gate, blind cross-provider auditor, `record.jsonl`,
    `verified_ledger.md`).
 3. Graduate confirmed `>= S2/E1` wins out of the swarm into a standard `rdash` card (via `/rdash` or
-   `/radd-hypo`) and a `lessons/` entry for whole-volume or held-out evaluation.
+   `/rdash-full`) and a `lessons/` entry for whole-volume or held-out evaluation.
 
 ## Evolution rule
 Keep the driver project-local until a campaign passes its first 10-arm review or a second campaign

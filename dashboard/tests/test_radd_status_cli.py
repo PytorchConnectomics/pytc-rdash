@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 from dashboard.app import inspection
 
-SCRIPT = Path(__file__).resolve().parents[2] / 'skills/radd-hypo/radd_status.py'
+SCRIPT = Path(__file__).resolve().parents[2] / 'dashboard/bin/radd_status.py'
 spec = importlib.util.spec_from_file_location('radd_status_cli', str(SCRIPT))
 cli = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cli)

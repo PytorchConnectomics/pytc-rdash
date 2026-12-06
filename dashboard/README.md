@@ -275,7 +275,7 @@ records a pid without the login node it belongs to, so a pid check would answer
 confidently and wrongly. Nothing here claims a session is up, and the Next
 column has no rule that fires on one.
 
-`dashboard/app/inspect.py` is shared by the board and `radd_status.py`. Metadata,
+`dashboard/app/inspect.py` is shared by the board and `dashboard/bin/radd_status.py`. Metadata,
 scheduler and content use independent subprocess channels on both local and
 SSH hosts. Metadata and scheduler stdout are capped at 256 KiB; content stdout
 at 4 MiB per call, with complete records retained after a truncated tail. Calls
