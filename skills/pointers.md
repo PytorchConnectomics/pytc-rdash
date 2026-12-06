@@ -52,6 +52,10 @@ Preferred for this lab (paths under `dw-kb/skills/`):
 ## Bundled here
 
 - **[probe](../probe/SKILL.md)** — the scientific experiment loop (see above).
+- **[rswarm](rswarm/SKILL.md)** — initialize, inspect, steer, pause, or review an autonomous
+  multi-provider research swarm campaign on one benchmarked question (1 `focus/F-NNN.md` notebook +
+  `focus/F-NNN/swarm/` arms, rotating providers, CPU gate, blind dual audit, verified ledger, and
+  1-in-4 control arm). Do not mint an `rdash` card per arm; graduate confirmed wins back to `rdash`.
 - **[radd-hypo](radd-hypo/SKILL.md)** — write one hypothesis or task as a
   self-contained contract card under `projects/<project>/cards/`, validated by
   `probe/scripts/check_readiness.py`, so a fresh Claude or Codex session can
