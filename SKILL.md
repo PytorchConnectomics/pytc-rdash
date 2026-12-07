@@ -16,4 +16,6 @@ If a request spans both, give each decision to its owner and link the records. A
 
 Use [rdash-full](skills/rdash-full/SKILL.md) when an objective needs an experiment or competing explanations need a discriminating test. Carry the selected workspace and record into that handoff. For a daytime research-lane check-in, surface the highest-priority outstanding decision and record the answer under the card's normal writer lock.
 
+Use [rdash-literature](skills/rdash-literature/SKILL.md) when a card's next experiment depends on outside evidence or when collecting a literature report for its owner.
+
 On dw-os the current daytime question is in `~/reflect/bc/rloop-feedback.md` on g02 or `~/reflect/msi/rloop-feedback.md` on hebb. Check its timestamp and the current board before asking. A personal g02 check-in also reads `~/.local/state/dw-rloop/check-in.md` for a public methods decision. Use the fleet’s `choose ID A|B|C|park` for a public decision. Private answers go to the owning focus or card.
