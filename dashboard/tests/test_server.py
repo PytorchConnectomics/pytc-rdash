@@ -60,6 +60,26 @@ class ServerTests(RepoTest):
         self.assertEqual(json.loads(raw)["metadata"]["stage"], "probing")
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
 
+    def test_run_costs_page_and_private_project_records(self):
+        base = self.repo / "projects/alpha/runs/costs"
+        base.mkdir(parents=True)
+        (base / "trial-1.json").write_text(json.dumps(dict(
+            schema="rdash-cost/1", title="Trial one", date="2026-10-04", status="completed",
+            source="receipt.md", estimated=dict(training=3.195, inference="reused", decoding=0.203),
+            billed=dict(training=3), owner_token="must stay private")))
+        self.assertIn(b'href="/runs-costs"', self.request("GET", "/")[1])
+        for path in ("/runs-costs", "/static/run-costs.css", "/static/run-costs.js"):
+            self.assertEqual(self.request("GET", path)[0], 200, path)
+        code, raw = self.request("GET", "/api/runs-costs")
+        self.assertEqual(code, 200)
+        self.assertNotIn(b"must stay private", raw)
+        row, = json.loads(raw)["runs"]
+        self.assertEqual((row["project"], row["id"]), ("alpha", "trial-1"))
+        self.assertEqual(row["estimated"]["inference"], "reused")
+        self.assertEqual(row["billed"], {"training": 3})
+        self.assertFalse(row["active"])
+        self.assertEqual(self.request("POST", "/api/runs-costs", {})[0], 404)
+
     def test_plan_and_summary_routes(self):
         for path in ("/plan/ladder", "/plan/daily", "/plan/weekly", "/plan/daily?d=2026-11-05", "/plan/weekly?w=bad", "/summary", "/static/planner.css", "/static/planner.js"):
             status, raw = self.request("GET", path)

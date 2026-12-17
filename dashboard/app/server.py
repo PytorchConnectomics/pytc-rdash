@@ -10,7 +10,7 @@ from urllib.parse import parse_qs, urlsplit
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from dashboard.app import attention, cards, inspection, contract, jobs, receipts, results
+from dashboard.app import attention, cards, inspection, contract, jobs, receipts, results, run_costs
 from dashboard.app import evidence, goals, questions, tracks, ladder, focus, planner
 from dashboard.app.config import Settings
 from dashboard.app.projects import list_projects
@@ -45,9 +45,10 @@ def _date(value):
 def make_server(settings):
     cache_path(settings).mkdir(parents=True, exist_ok=True)
     static = Path(__file__).parent / "static"
-    assets = {name: (static / name).read_bytes() for name in ("index.html", "app.js", "styles.css", "planner.css", "planner.js")}
-    kinds = {"index.html": "text/html", "app.js": "text/javascript", "styles.css": "text/css",
-             "planner.css": "text/css", "planner.js": "text/javascript"}
+    names = ("index.html", "app.js", "styles.css", "planner.css", "planner.js",
+             "run-costs.html", "run-costs.js", "run-costs.css")
+    assets = {name: (static / name).read_bytes() for name in names}
+    kinds = {".html": "text/html", ".js": "text/javascript", ".css": "text/css"}
 
     class Handler(BaseHTTPRequestHandler):
         def __getattr__(self, name):
@@ -100,8 +101,10 @@ def make_server(settings):
 
                 if self.command == "GET":
                     name = "index.html" if path == "/" else path[len("/static/"):] if path.startswith("/static/") else None
+                    if path == "/runs-costs":
+                        name = "run-costs.html"
                     if name in assets:
-                        return self.send_data(200, assets[name], kinds[name])
+                        return self.send_data(200, assets[name], kinds[Path(name).suffix])
                     # Plan and Summary modes: server-rendered pages over plan/ (planner.py)
                     optional = lambda key: (query.get(key) or [""])[0]
                     if path in ("/plan/ladder", "/plan/daily", "/plan/weekly", "/summary", "/summary/view"):
@@ -134,6 +137,8 @@ def make_server(settings):
                         result = enrich(settings, arg("project"), [cards.read_card(settings, arg("project"), arg("card"))])[0]
                     elif path == "/api/tracks":
                         result = tracks.read(settings, arg("project"))
+                    elif path == "/api/runs-costs":
+                        result = run_costs.read(settings)
                     elif path == "/api/runs":
                         refresh = query.get("refresh", ["0"]) == ["1"]
                         result = receipts.runs_view(settings, arg("project"), refresh=refresh)

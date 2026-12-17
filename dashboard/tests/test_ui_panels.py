@@ -14,6 +14,9 @@ class PanelTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_run_costs(self):
+        self.run_panel("test_run_costs.js")
+
     def test_goal_decisions(self):
         self.run_panel("test_goal_panel.js")
 
