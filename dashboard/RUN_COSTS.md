@@ -47,9 +47,14 @@ For example, a synthetic accounting fixture might contain the following.
 * Active states are queued, allocated, starting, running and cleanup. Include a
   timezone-aware ISO `heartbeat`. Missing or older than ten minutes is stale.
   Optional fields include `machine`, `stage`, `completed`, `total`, `elapsed`,
-  `eta_seconds` and `budget_usd`. Budget left requires a complete spend subtotal.
+  `eta_seconds`, `budget_usd` and `curve`. Budget left requires a complete spend subtotal.
   Unknown and stopped are inactive. A completed, failed or cancelled workbench
   record takes precedence over live sources. Update that record when billing arrives.
+* Optional `curve` supplies an unsmoothed training loss series for the inline SVG
+  plot: `{"metric": "train_loss_total_epoch", "kind": "epoch_mean", "points": [[step, value], ...]}`.
+  `kind` is `"epoch_mean"` or `"step"`. `points` holds 1 to 200 strictly increasing
+  integer steps with finite numbers. The UI renders unsmoothed points with Full /
+  Last 50% and Linear / Log Y toggles as an optimization diagnostic, not a validation score.
 
 ## Connect an existing controller
 
@@ -70,12 +75,16 @@ credentials or deployment step of its own. It creates no worker or sync timer.
   succeeded tasks. A pending cleanup remains visible. The timestamp belongs
   to the controller file, so a long quiet stage can appear stale.
 * A standalone trainer supplies `state.json`, optional `request.json`,
-  `mirror/probe.json` and `mirror/progress.jsonl`. The latest reported step
-  and its file time drive progress and freshness. ETA uses remaining steps
-  times batch size divided by observed examples per second. It excludes teardown.
+  `mirror/probe.json`, `mirror/progress.jsonl` and optional `metrics.csv` under
+  `mirror/`. The latest reported step and its file time drive progress and freshness.
+  ETA uses remaining steps times batch size divided by observed examples per second.
+  It excludes teardown. When present, epoch-mean training loss from `metrics.csv`
+  (or raw `(step, loss)` from `progress.jsonl`) supplies an unsmoothed, subsampled
+  `curve` (at most 200 observed points).
 * An optional `reports/cost.json` follows the same record format. Live
   observations override status and progress. Raw state, request metadata,
-  controller paths, loss values and worker logs stay off the endpoint.
+  controller paths, worker telemetry (such as memory counters) and raw logs stay
+  off the endpoint.
 * Slurm uses the existing inspection transport for configured hosts. Receipts
   and card declarations associate job IDs with projects. For recent unlinked
   jobs the board tries the working directory and otherwise shows Unassigned.

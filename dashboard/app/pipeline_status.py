@@ -1,10 +1,19 @@
 """Read bounded local controller mirrors. Paths come only from the operator's private cache."""
+import csv
+import io
 import json
+import math
 import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .safety import resolve_within
+from .safety import Error, resolve_within
+
+MAX_CURVE_POINTS = 200
+CURVE_READ_LIMIT = 4 << 20
+MAX_MIRROR_DEPTH = 6
+MAX_MIRROR_ENTRIES = 500
+EPOCH_LOSS_COLUMNS = ("train_loss_total_epoch", "train_loss_epoch", "loss_epoch")
 
 
 def read_object(path, limit=65536):
@@ -24,6 +33,143 @@ def _stamp(path):
     return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat(timespec="seconds")
 
 
+def _finite(value):
+    return type(value) in (int, float) and math.isfinite(value) and -10**12 <= value <= 10**12
+
+
+def _subsample(points, limit=MAX_CURVE_POINTS):
+    """Deduplicate by step (latest wins) and downsample strictly without smoothing."""
+    ordered = sorted(dict(points).items())
+    if len(ordered) <= limit:
+        return [[step, val] for step, val in ordered]
+    last = len(ordered) - 1
+    indices = sorted({0, last, *(round(i * last / (limit - 1)) for i in range(limit))})
+    return [[ordered[i][0], ordered[i][1]] for i in indices]
+
+
+def _find_metrics_csv(mirror):
+    if not mirror.is_dir() or mirror.is_symlink():
+        return None
+    best = None
+    seen = 0
+    stack = [(mirror, 0)]
+    while stack and seen < MAX_MIRROR_ENTRIES:
+        directory, depth = stack.pop()
+        try:
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    seen += 1
+                    if seen > MAX_MIRROR_ENTRIES:
+                        break
+                    if entry.is_symlink():
+                        continue
+                    if entry.is_file(follow_symlinks=False) and entry.name == "metrics.csv":
+                        try:
+                            path = resolve_within(mirror, Path(entry.path).relative_to(mirror))
+                            mtime = entry.stat(follow_symlinks=False).st_mtime
+                        except (OSError, Error, ValueError):
+                            continue
+                        if best is None or mtime > best[0]:
+                            best = (mtime, path)
+                    elif (depth < MAX_MIRROR_DEPTH and entry.name not in ("checkpoints", ".git")
+                          and entry.is_dir(follow_symlinks=False)):
+                        stack.append((Path(entry.path), depth + 1))
+        except OSError:
+            continue
+    return best[1] if best is not None else None
+
+
+def _parse_int_step(raw):
+    if raw is None or not str(raw).strip():
+        return None
+    try:
+        num = float(raw)
+    except ValueError:
+        return None
+    if not math.isfinite(num) or num < 0 or num > 10**12 or not num.is_integer():
+        return None
+    return int(num)
+
+
+def _read_csv_curve(path):
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        with path.open("rb") as stream:
+            raw = stream.read(CURVE_READ_LIMIT + 1)
+    except OSError:
+        return None
+    if len(raw) > CURVE_READ_LIMIT:
+        return None
+    reader = csv.DictReader(io.StringIO(raw.decode("utf-8", "replace")))
+    fields = reader.fieldnames or []
+    metric = next((col for col in EPOCH_LOSS_COLUMNS if col in fields), None)
+    if not metric:
+        return None
+    points = []
+    for row in reader:
+        text = (row.get(metric) or "").strip()
+        if not text:
+            continue
+        try:
+            val = float(text)
+        except ValueError:
+            continue
+        if not _finite(val):
+            continue
+        step = _parse_int_step(row.get("step"))
+        if step is None:
+            step = _parse_int_step(row.get("epoch"))
+        if step is not None:
+            points.append((step, val))
+    if not points:
+        return None
+    return dict(metric=metric, kind="epoch_mean", points=_subsample(points))
+
+
+def _read_progress_curve(progress):
+    try:
+        if progress.is_symlink() or not progress.is_file():
+            return None
+        with progress.open("rb") as stream:
+            size = os.fstat(stream.fileno()).st_size
+            truncated = size > CURVE_READ_LIMIT
+            if truncated:
+                stream.seek(size - CURVE_READ_LIMIT)
+            lines = stream.read(CURVE_READ_LIMIT).splitlines()
+    except OSError:
+        return None
+    if truncated and lines:
+        lines = lines[1:]
+    points = []
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except (ValueError, TypeError):
+            continue
+        if not isinstance(rec, dict):
+            continue
+        step, loss = rec.get("step"), rec.get("loss")
+        if type(step) is int and 0 <= step <= 10**12 and _finite(loss):
+            points.append((step, loss))
+    if not points:
+        return None
+    return dict(metric="loss", kind="step", points=_subsample(points))
+
+
+def _read_curve(root, progress):
+    try:
+        mirror = resolve_within(root, "mirror")
+    except Error:
+        return None
+    metrics = _find_metrics_csv(mirror)
+    if metrics is not None:
+        curve = _read_csv_curve(metrics)
+        if curve is not None:
+            return curve
+    return _read_progress_curve(progress)
+
+
 def _training(root, path, state):
     phase = state["phase"]
     status = {"placing": "queued", "pending": "queued", "placement_failed": "failed",
@@ -31,6 +177,11 @@ def _training(root, path, state):
     if phase == "clean":
         status = {0: "completed", None: "unknown"}.get(state.get("exit_code"), "failed")
     result = dict(status=status, stage="training", heartbeat=_stamp(path))
+    progress = resolve_within(root, "mirror", "progress.jsonl")
+    if phase in ("running", "verified", "failed", "clean"):
+        curve = _read_curve(root, progress)
+        if curve is not None:
+            result["curve"] = curve
     if phase != "running":
         return result
     probe = resolve_within(root, "mirror", "probe.json")
@@ -41,7 +192,6 @@ def _training(root, path, state):
             raise ValueError("invalid step limit")
         if "device" in config:
             result["machine"] = config["device"]
-    progress = resolve_within(root, "mirror", "progress.jsonl")
     if not progress.is_file():
         result["status"] = "starting"
         return result
