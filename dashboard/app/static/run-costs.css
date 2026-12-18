@@ -60,6 +60,25 @@ td:last-child, th:last-child { padding-right: 18px; }
 .evidence small { display: block; margin: 7px 0; }
 .progress small { display: block; font-size: 12px; }
 progress { accent-color: #177758; width: 115px; height: 10px; }
+.sparkline { display: block; width: 115px; height: 22px; margin-top: 4px; }
+.curve-box { margin: 8px 0 10px; padding: 8px 10px; border: 1px solid #d9e4de; border-radius: 8px; background: #fafcfa; }
+.curve-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.curve-stats { margin: 0 !important; font-size: 12px; color: #20302e; font-weight: 550; }
+.curve-controls { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.curve-btn { border: 1px solid #cbd8d1; background: white; color: #365249; border-radius: 5px; padding: 2px 7px; font-size: 11px; font-weight: 600; cursor: pointer; }
+.curve-btn.on { background: #1d644e; border-color: #1d644e; color: white; }
+.curve-btn:disabled { opacity: 0.4; cursor: default; }
+.loss-chart { display: block; width: 100%; max-width: 340px; height: auto; }
+.loss-chart .grid { stroke: #e3ece7; stroke-width: 1; }
+.loss-chart .axis-y { font-size: 10px; fill: #536a62; text-anchor: end; }
+.loss-chart .axis-x { font-size: 10px; fill: #536a62; }
+.loss-chart .axis-x.start { text-anchor: start; }
+.loss-chart .axis-x.mid { text-anchor: middle; }
+.loss-chart .axis-x.end { text-anchor: end; }
+.loss-chart .curve-line { fill: none; stroke: #257d64; stroke-width: 1.8; stroke-linejoin: round; }
+.loss-chart .curve-dot { fill: #257d64; }
+.loss-chart .curve-end { fill: #164d3d; }
+.curve-caption { margin: 4px 0 0 !important; font-size: 11px; color: #536a62; line-height: 1.35; }
 .empty { padding: 20px; color: #536a62; }
 @media(max-width: 760px) {
   nav.modes { gap: 5px; }

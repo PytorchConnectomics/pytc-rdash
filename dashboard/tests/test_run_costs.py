@@ -42,13 +42,15 @@ class Costs(RepoTest):
         self.write(run / "state.json", phase="running", vm_id="private_vm", published={"secret": "x"})
         self.write(run / "mirror/probe.json", max_steps=200, device="L4")
         progress = run / "mirror/progress.jsonl"
-        self.write(progress, step=50, batch=10, examples_per_second=25, loss=0.3)
+        self.write(progress, step=50, batch=10, examples_per_second=25, loss=0.3, peak_allocated=999999)
         row, = run_costs.read(self.settings)["runs"]
         self.assertEqual((row["stage"], row["completed"], row["total"]), ("training", 50, 200))
         self.assertEqual(row["eta_seconds"], 60)
+        self.assertEqual(row["curve"], {"metric": "loss", "kind": "step", "points": [[50, 0.3]]})
         self.assertFalse(row["stale"])
         self.assertNotIn("private_vm", str(row))
-        self.assertNotIn("loss", str(row))
+        self.assertNotIn("secret", str(row))
+        self.assertNotIn("peak_allocated", str(row))
         os.utime(progress, (1, 1))
         row, = run_costs.read(self.settings)["runs"]
         self.assertTrue(row["stale"])
@@ -56,6 +58,7 @@ class Costs(RepoTest):
         row, = run_costs.read(self.settings)["runs"]
         self.assertEqual(row["status"], "failed")
         self.assertFalse(row["active"])
+        self.assertEqual(row["curve"]["points"], [[50, 0.3]])
 
     def test_controller_status_and_cache_do_not_create_invented_charges(self):
         root = self.root / "worker"
@@ -116,3 +119,68 @@ class Costs(RepoTest):
             view = run_costs.read(config)
         self.assertEqual(len(view["runs"]), 1)
         self.assertIn("scheduler", " ".join(view["warnings"]))
+
+    def test_training_curve_prefers_epoch_mean_csv_and_subsamples_without_smoothing(self):
+        run = self.root / "trainer"
+        self.write(self.cache / "run-sources.json", alpha={"fit": str(run)})
+        self.write(run / "state.json", phase="running")
+        self.write(run / "mirror/probe.json", max_steps=1000, device="NVIDIA L4")
+        progress = run / "mirror/progress.jsonl"
+        progress.parent.mkdir(parents=True, exist_ok=True)
+        lines = [json.dumps(dict(step=i * 5, batch=8, examples_per_second=20, loss=round(2.0 / (1 + i / 20), 6)))
+                 for i in range(1, 261)]
+        progress.write_text("\n".join(lines) + "\n")
+        # Without metrics.csv, falls back to progress.jsonl subsampled to <=200 unmodified points.
+        row, = run_costs.read(self.settings)["runs"]
+        self.assertEqual(row["curve"]["kind"], "step")
+        self.assertEqual(row["curve"]["metric"], "loss")
+        self.assertEqual(len(row["curve"]["points"]), 200)
+        self.assertEqual(row["curve"]["points"][0], [5, round(2.0 / (1 + 1 / 20), 6)])
+        self.assertEqual(row["curve"]["points"][-1], [1300, round(2.0 / (1 + 260 / 20), 6)])
+
+        # With metrics.csv present, epoch means take precedence and step-only blank rows are skipped.
+        csv_path = run / "mirror/exp/run1/logs/csv/metrics.csv"
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        csv_path.write_text(
+            "epoch,step,train_loss_total_step,train_loss_total_epoch\n"
+            "0,49,2.9,\n"
+            "0,199,,2.525\n"
+            "1,399,,1.54\n"
+            "2,599,,NaN\n"
+            "3,799,,0.985\n"
+        )
+        row, = run_costs.read(self.settings)["runs"]
+        self.assertEqual(row["curve"], {
+            "metric": "train_loss_total_epoch",
+            "kind": "epoch_mean",
+            "points": [[199, 2.525], [399, 1.54], [799, 0.985]],
+        })
+        self.assertNotIn("metrics.csv", json.dumps(row))
+
+        # A symlink metrics.csv is never followed; falls back to progress.jsonl.
+        real = self.root / "outside.csv"
+        real.write_text("epoch,step,train_loss_total_epoch\n0,10,99.0\n")
+        csv_path.unlink()
+        csv_path.symlink_to(real)
+        row, = run_costs.read(self.settings)["runs"]
+        self.assertEqual(row["curve"]["kind"], "step")
+        self.assertNotIn("99.0", json.dumps(row))
+
+    def test_curve_record_validation_rejects_malformed_series(self):
+        base = self.card.parents[1] / "runs/costs"
+        valid = dict(schema="rdash-cost/1", title="Fit", date="2026-12-17",
+                     status="running", source="runs/fit/receipt.md",
+                     heartbeat="2026-12-17T20:00:00+00:00",
+                     curve={"metric": "bce", "kind": "epoch_mean", "points": [[100, 1.2], [200, -0.1]]})
+        self.write(base / "ok.json", **valid)
+        self.write(base / "bad_order.json", **dict(valid, curve={"points": [[200, 1.0], [100, 0.9]]}))
+        self.write(base / "bad_nan.json", **dict(valid, curve={"points": [[100, float("nan")]]}))
+        self.write(base / "bad_bool.json", **dict(valid, curve={"points": [[True, 0.5]]}))
+        self.write(base / "bad_kind.json", **dict(valid, curve={"kind": "ema", "points": [[10, 0.5]]}))
+        self.write(base / "too_many.json", **dict(valid, curve={"points": [[i, 0.5] for i in range(201)]}))
+        self.write(base / "extra_key.json", **dict(valid, curve={"points": [[10, 0.5]], "path": "/secret"}))
+        view = run_costs.read(self.settings)
+        self.assertEqual([r["id"] for r in view["runs"]], ["ok"])
+        self.assertEqual(view["runs"][0]["curve"]["points"], [[100, 1.2], [200, -0.1]])
+        self.assertEqual(len(view["warnings"]), 6)
+        self.assertNotIn("/secret", json.dumps(view))

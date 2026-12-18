@@ -15,6 +15,8 @@ STAGES = ("training", "inference", "decoding", "other")
 ACTIVE = {"queued", "allocated", "starting", "running", "cleanup"}
 FINAL = {"completed", "failed", "cancelled"}
 STATUS = ACTIVE | FINAL | {"unknown", "stopped"}
+CURVE_KINDS = ("epoch_mean", "step")
+MAX_CURVE_POINTS = 200
 RUN_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._-]{0,119}")
 STALE_SECONDS = 600
 
@@ -23,6 +25,36 @@ def _number(value):
     if type(value) not in (int, float) or not 0 <= value <= 10**12 or not math.isfinite(value):
         raise ValueError("invalid nonnegative quantity")
     return value
+
+
+def _signed_number(value):
+    if type(value) not in (int, float) or not -10**12 <= value <= 10**12 or not math.isfinite(value):
+        raise ValueError("invalid numeric value")
+    return value
+
+
+def _curve(value):
+    if not isinstance(value, dict) or value.keys() - {"metric", "kind", "points"} or "points" not in value:
+        raise ValueError("invalid curve")
+    metric = value.get("metric", "loss")
+    if not isinstance(metric, str) or not metric or len(metric) > 80 or not metric.isprintable():
+        raise ValueError("invalid curve metric")
+    kind = value.get("kind", "step")
+    if kind not in CURVE_KINDS:
+        raise ValueError("invalid curve kind")
+    raw = value["points"]
+    if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_CURVE_POINTS:
+        raise ValueError("invalid curve points")
+    points, prev = [], None
+    for item in raw:
+        if not isinstance(item, (list, tuple)) or len(item) != 2:
+            raise ValueError("invalid curve point")
+        step, loss = item
+        if type(step) is not int or not 0 <= step <= 10**12 or (prev is not None and step <= prev):
+            raise ValueError("curve steps must be strictly increasing integers")
+        points.append([step, _signed_number(loss)])
+        prev = step
+    return dict(metric=metric, kind=kind, points=points)
 
 
 def _prices(values):
@@ -54,6 +86,8 @@ def _record(project, key, data):
     for name in ("completed", "total", "budget_usd", "eta_seconds"):
         if name in data:
             row[name] = _number(data[name])
+    if "curve" in data:
+        row["curve"] = _curve(data["curve"])
     return row
 
 
