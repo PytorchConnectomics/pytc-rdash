@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Runs &amp; Costs · Research</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="stylesheet" href="/static/run-costs.css">
+<script src="/static/run-costs.js" defer></script>
+</head>
+<body>
+<header>
+  <nav class="modes"><a href="/plan/ladder">Plan</a><a href="/">Project</a><a class="on" aria-current="page" href="/runs-costs">Runs &amp; Costs</a><a href="/summary">Summary</a></nav>
+  <div class="toolbar"><h1>Runs &amp; Costs</h1>
+    <div class="actions"><span id="clock" role="status">Loading…</span><button id="refresh">Refresh</button></div>
+  </div>
+  <div class="filters">
+    <label>Project<select id="project"><option value="">All projects</option></select></label>
+    <label>Experiment<input id="search" type="search" placeholder="Search name or run ID"></label>
+    <label>History since<input id="since" type="date"></label>
+    <label>Cost basis<select id="basis"><option value="estimated">Estimated USD</option><option value="alternate">Alternate estimate</option><option value="billed">Billed USD</option></select></label>
+  </div>
+</header>
+<main>
+  <div id="error" role="alert"></div>
+  <div id="warnings"></div>
+  <section id="live" aria-label="Live runs"></section>
+  <section id="history" aria-label="Experiment history"></section>
+</main>
+</body>
+</html>

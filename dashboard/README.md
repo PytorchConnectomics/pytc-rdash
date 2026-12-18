@@ -17,6 +17,7 @@ projects/<project>/
 
 - [NISB cards](../projects/nisb-base-26/cards/README.md)
 - [Card template](TEMPLATE.md)
+- [Runs & Costs](RUN_COSTS.md)
 - [Research workspace](../README.md)
 
 The new [goal supervisor](supervisor/README.md) provides an explicitly activated,
