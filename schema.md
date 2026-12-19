@@ -3,7 +3,7 @@
 One layout and one frontmatter contract for every project in every workbench
 (`pytc-jam`, `pytc-jam-msi`, `pytc-jam-xpress`). This file is the single editable
 home of the rule; workbench `CLAUDE.md` invariants, `dashboard/TEMPLATE.md` and the
-`radd-*` skills point here instead of restating it. Adopted 2026-12-05 (DW).
+rdash skills point here instead of restating it. Adopted 2026-12-05 (DW).
 
 Check a workbench with `python3 -m dashboard.app.schema lint` (from `rdash/`, with
 `RDASH_REPO_ROOT` set to the workbench); regenerate indexes with `… schema index`.
